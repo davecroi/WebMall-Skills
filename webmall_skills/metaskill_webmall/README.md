@@ -51,6 +51,7 @@ The export refuses to overwrite an `--out` folder that exists and holds no `HIST
 |---|---|
 | Evolution graph (nodes, iterations, meta updates) | `<out_root>/graph.json` |
 | Run settings and provenance (commits, start time) | `<out_root>/config.json` (`config_resume_N.json` if a resume used different settings) |
+| Every optimizer call (protected prompts, raw reply; one JSON line each) | `<out_root>/llm_calls.jsonl` |
 | Val rollouts of the root skill | `<out_root>/root_val/` |
 | Per-iteration files | `<out_root>/iterations/itNN/` |
 | Per-meta-update files | `<out_root>/meta_updates/muNN/` |

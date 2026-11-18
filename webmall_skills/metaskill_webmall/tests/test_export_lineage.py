@@ -99,3 +99,17 @@ def test_export_refuses_foreign_out_dir(tmp_path):
     with pytest.raises(SystemExit):
         export(run, out, ledger)
     assert (out / "notes.txt").read_text() == "keep"
+
+
+def test_export_gzips_llm_calls_log_if_present(tmp_path):
+    run, ledger = make_run(tmp_path)
+    out = tmp_path / "out"
+    export(run, out, ledger)
+    assert not (out / "run" / "llm_calls.jsonl.gz").exists()
+    import gzip
+    text = '{"stage": "a", "response": "\u00e4"}\n'
+    (run / "llm_calls.jsonl").write_text(text, encoding="utf-8")
+    export(run, out, ledger)
+    assert gzip.decompress((out / "run" / "llm_calls.jsonl.gz").read_bytes()).decode("utf-8") == text
+    export(run, tmp_path / "out2", ledger)
+    assert (out / "run" / "llm_calls.jsonl.gz").read_bytes() == (tmp_path / "out2" / "run" / "llm_calls.jsonl.gz").read_bytes()

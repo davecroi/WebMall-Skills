@@ -204,6 +204,10 @@ more than C3 (up to 2.5× the candidates), and the cost columns make that visibl
 14. **Harness difference to C2/C3.** C2 and C3 (`glm_lite`, and its test run) ran before
     harness change H11, while C4 runs with H11. Unless C1–C3 are re-run under H11, the C3 vs.
     C4 comparison carries a harness difference.
+15. **Tag protection.** GLM-5.3-flash cannot reproduce the literal `<think>` / `</think>`
+    (pilot run, 2026-11-18), so they are replaced by `[[THINK_OPEN]]` / `[[THINK_CLOSE]]` in
+    every optimizer prompt and restored in every reply (`llm_io.py`); Evolver rewrites would
+    otherwise corrupt the lite skill's `<think>` line.
 
 ## 6. How to argue it in the thesis
 
@@ -244,6 +248,7 @@ more than C3 (up to 2.5× the candidates), and the cost columns make that visibl
 - A run resumes from `graph.json`, and stops when the budget ledger is exhausted.
 - The lineage export (`export_lineage.py`) writes `webmall_skills/skills/metaskill/` and refuses to overwrite an `--out` folder that is not an earlier export (R4); the best skill is then selectable as `skill = "metaskill"`.
 - Raw outputs go to `skillopt_results/c4/`, the console log next to it, and a `budget_history.md` row is logged after every run (see `CLAUDE.md`).
+- `<think>` / `</think>` are replaced by `[[THINK_OPEN]]` / `[[THINK_CLOSE]]` in every optimizer prompt and restored in every reply, because GLM-5.3-flash cannot reproduce the literal tag (pilot run, 2026-11-18). Every optimizer call is logged to `<run>/llm_calls.jsonl`.
 - Train batches repeat with period 2 (iterations 1, 3, 5 share one window and 2, 4 the other), like C3's epochs.
 - A meta update is skipped, not deferred, when iteration 2 or 4 has no children (all train tasks passed).
 - Initial K = 2 is the Allocator's fallback; the Allocator chooses K from iteration 1 on, and the m0 policy asks for K_max when there is no history.

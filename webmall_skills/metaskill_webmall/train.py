@@ -26,6 +26,7 @@ import yaml
 from webmall_skills.metaskill_webmall.config import C4_CONFIG, LLM, C4Config, load_config, load_meta
 from webmall_skills.metaskill_webmall.fast_loop import commit_iteration, run_iteration
 from webmall_skills.metaskill_webmall.graph import EvolutionGraph
+from webmall_skills.metaskill_webmall.llm_io import wrap_llm
 from webmall_skills.metaskill_webmall.rollouts import Rollouts, make_adapter
 from webmall_skills.metaskill_webmall.slow_loop import update_meta
 from webmall_skills.paths import REPO_ROOT, resolve
@@ -89,7 +90,7 @@ def _write_config(out_root: Path, cfg: C4Config) -> None:
     print(f"[warning] config differs from {path.name} on resume; wrote config_resume_{n}.json")
 
 
-def configure_llm(cfg: C4Config) -> LLM:
+def configure_llm(cfg: C4Config, log_path: Path | None = None) -> LLM:
     from webmall_skills.skillopt_webmall.train import configure_env
 
     configure_env()
@@ -97,8 +98,8 @@ def configure_llm(cfg: C4Config) -> LLM:
 
     set_optimizer_backend("openai_compatible")
     set_optimizer_deployment(cfg.model)
-    return lambda system, user, stage: with_retries(
-        lambda: chat_optimizer(system, user, stage=stage)[0])
+    return wrap_llm(lambda system, user, stage: with_retries(
+        lambda: chat_optimizer(system, user, stage=stage)[0]), log_path)
 
 
 def _write_best(out_root: Path, graph: EvolutionGraph) -> None:
@@ -175,7 +176,7 @@ def main() -> None:
         if not path.exists():
             raise SystemExit(f"{key} not found: {getattr(cfg, key)} (resolved to {path})")
     out_root = resolve(args.out_root)
-    llm = configure_llm(cfg)
+    llm = configure_llm(cfg, log_path=out_root / "llm_calls.jsonl")
     rollouts = Rollouts(make_adapter(cfg, out_root=out_root), cfg)
     sys.exit(run_and_stop(cfg, out_root, llm, rollouts))
 
