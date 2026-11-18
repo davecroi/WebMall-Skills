@@ -56,7 +56,7 @@ The export refuses to overwrite an `--out` folder that exists and holds no `HIST
 | Per-iteration files | `<out_root>/iterations/itNN/` |
 | Per-meta-update files | `<out_root>/meta_updates/muNN/` |
 | Best skill so far | `<out_root>/best_skill.md` |
-| Val rollout cache (own namespace, post-H11; root val is re-run, ≈ $0.36) | `skillopt_results/rollout_cache_h11/` |
+| Val rollout cache (own namespace, harness H11 + H12; root val is re-run, ≈ $0.40) | `skillopt_results/rollout_cache_h12/` |
 | Cost ledger | `skillopt_results/c4_ledger.json` (pilot: `c4_pilot_ledger.json`) |
 | Exported lineage (committed) | `webmall_skills/skills/metaskill/` |
 

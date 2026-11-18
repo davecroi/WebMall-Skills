@@ -148,9 +148,9 @@ C4 reuses, unchanged, from `webmall_skills/skillopt_webmall/`:
 - scoring with WebMall's formulas (`scoring.py`) and condensed trajectories for diagnosis (`trajectory.py`)
 - the val rollout cache keyed by skill-text hash (`cache.py`): children identical to an
   earlier version are not re-run. C4 uses its own cache namespace
-  (`skillopt_results/rollout_cache_h11`, config key `cache_dir`), because the shared cache
-  predates harness change H11 (2026-11-17). The root val is therefore re-run (21 rollouts,
-  ≈ $0.36).
+  (`skillopt_results/rollout_cache_h12`, config key `cache_dir`), because the shared cache
+  predates harness changes H11 (2026-11-17) and H12 (2026-11-18), and the pilot's cache
+  (`rollout_cache_h11`) predates H12. The root val is therefore re-run (21 rollouts, ≈ $0.40).
 - the test-leakage guard (`leakage.py`): a child that contains test-task phrases is rejected
   before its val rollouts. It applies to task-skill children only; meta-skill files never
   reach the agent.
@@ -199,11 +199,12 @@ more than C3 (up to 2.5× the candidates), and the cost columns make that visibl
     rollouts, so its ΔU = −U_parent feeds P̂ (Eq. 3) and the Allocator's history; it never
     enters the archive.
 13. **Own val cache.** C4 does not share C3's rollout cache (`cache_dir`, §3): the cached
-    val rollouts predate H11, and mixing harnesses would bias root vs. children. The root val
-    is re-run (21 rollouts, ≈ $0.36).
+    val rollouts predate H11 and H12, and mixing harnesses would bias root vs. children. The root
+    val is re-run (21 rollouts, ≈ $0.40).
 14. **Harness difference to C2/C3.** C2 and C3 (`glm_lite`, and its test run) ran before
-    harness change H11, while C4 runs with H11. Unless C1–C3 are re-run under H11, the C3 vs.
-    C4 comparison carries a harness difference.
+    harness changes H11 and H12, while C4 runs with both (see `harness_changes.md`). Unless
+    C1–C3 are re-run on the same frozen harness, the C3 vs. C4 comparison carries a harness
+    difference. The C4 pilot (2026-11-18) ran with H11 only.
 15. **Tag protection.** GLM-5.3-flash cannot reproduce the literal `<think>` / `</think>`
     (pilot run, 2026-11-18), so they are replaced by `[[THINK_OPEN]]` / `[[THINK_CLOSE]]` in
     every optimizer prompt and restored in every reply (`llm_io.py`); Evolver rewrites would

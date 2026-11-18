@@ -81,7 +81,7 @@ def test_make_adapter_uses_overridden_ledger_and_cache(fake_rollouts, tmp_path):
 def test_make_adapter_defaults_to_h11_cache(tmp_path):
     c = load_config()
     a = make_adapter(c, out_root=tmp_path, budget_ledger=str(tmp_path / "ledger.json"))
-    assert a.cache.root == resolve(c.cache_dir) and a.cache.root.name == "rollout_cache_h11"
+    assert a.cache.root == resolve(c.cache_dir) and a.cache.root.name == "rollout_cache_h12"
 
 
 def test_worst_ignores_env_errors():

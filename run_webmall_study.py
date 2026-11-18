@@ -102,6 +102,9 @@ FLAGS_AX_M.extra_instructions = "Use your memory to note down important informat
 # retry a malformed answer from the original prompt instead of showing the model its error
 FLAGS_AX_M.action.repair_malformed_actions = True
 FLAGS_AX_M.add_missparsed_messages = False
+# keep degenerate thoughts (one line repeated thousands of times) out of the history (H12):
+# thoughts over 8,000 characters are condensed before they are re-sent with later steps
+FLAGS_AX_M.max_history_thought_chars = 8000
 
 AGENT_41_AX = GenericAgentArgs(
     chat_model_args=CHAT_MODEL_ARGS_DICT["openai/gpt-4.1-2025-04-14"],

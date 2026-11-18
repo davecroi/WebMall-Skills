@@ -13,7 +13,7 @@ def test_c4_yaml_matches_spec():
     assert c.skill_init == "webmall_skills/skills/lite/SKILL.md"
     assert c.split_dir == "webmall_skills/split/split_v2"
     assert (c.budget_usd, c.budget_ledger) == (15.0, "skillopt_results/c4_ledger.json")
-    assert c.cache_dir == "skillopt_results/rollout_cache_h11"
+    assert c.cache_dir == "skillopt_results/rollout_cache_h12"
     assert (c.price_input_per_m, c.price_output_per_m, c.n_jobs) == (0.04, 0.10, 5)
 
 
