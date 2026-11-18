@@ -57,7 +57,11 @@ def test_status_passthrough_for_leak_and_failed():
 def test_branches():
     g = g3()
     assert {n.id for n in g.same_branch("n0003")} == {"n0000", "n0001", "n0002"}
-    assert {n.id for n in g.cross_branch("n0002")} == {"n0001", "n0003"}
+    assert {n.id for n in g.cross_branch("n0002")} == {"n0003"}
+    for nid in g.nodes:
+        same = {n.id for n in g.same_branch(nid)}
+        cross = {n.id for n in g.cross_branch(nid)}
+        assert not same & cross and nid not in cross
     assert g.lineage("n0003") == ["n0000", "n0001", "n0003"]
 
 

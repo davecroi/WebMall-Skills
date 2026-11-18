@@ -125,7 +125,9 @@ class EvolutionGraph:
         return [self.nodes[i] for i in sorted(ids)]
 
     def cross_branch(self, node_id: str) -> list[Node]:
-        return [n for n in self.nodes.values() if n.parent is not None and n.id != node_id]
+        same = {n.id for n in self.same_branch(node_id)}
+        return [n for n in self.nodes.values()
+                if n.parent is not None and n.id != node_id and n.id not in same]
 
     def best(self) -> Node:
         return min(self.archive(), key=lambda n: (-n.utility, n.id))
