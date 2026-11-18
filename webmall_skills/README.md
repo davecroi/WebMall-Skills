@@ -20,6 +20,8 @@ webmall_skills/
   contamination.py               # shared leakage blocklist (base-skill construction and SkillOpt guard)
   docs/
     skill_injection.md           # how and where the skill enters the prompt, and why
+    harness_changes.md           # every change to AgentLab/BrowserGym and why
+    c4_metaskill_evolve.md       # C4 (MetaSkill-Evolve) setup, deviations from the paper, thesis justification
   tests/                         # core tests: injection, paths, contamination
   split/                         # shared train/val/test split
     README.md                    # how the split was drawn, v1 -> v2, file format, guarantees
@@ -59,7 +61,8 @@ run_webmall_study.py / run_single_task.py  ->  injection, split.benchmarks
 Documentation per part: [`docs/skill_injection.md`](docs/skill_injection.md),
 [`skills/README.md`](skills/README.md), [`skill_construction/README.md`](skill_construction/README.md),
 [`split/README.md`](split/README.md), [`skillopt_webmall/README.md`](skillopt_webmall/README.md)
-(design: [`DESIGN.md`](skillopt_webmall/DESIGN.md)), [`results/README.md`](results/README.md).
+(design: [`DESIGN.md`](skillopt_webmall/DESIGN.md)), [`results/README.md`](results/README.md),
+C4 setup: [`docs/c4_metaskill_evolve.md`](docs/c4_metaskill_evolve.md).
 
 All config and package paths are derived from `paths.py` and resolve against the repository
 root from any working directory. CLI arguments you pass (`RUN_DIR`, `--out`, `--ledger`,

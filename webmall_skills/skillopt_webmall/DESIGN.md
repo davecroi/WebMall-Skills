@@ -12,8 +12,9 @@ self-improving skill) answers the first half: a skill evolved from the frozen ba
 complete, readable history of every candidate edit and of which versions became the new
 best skill. C3 is compared with no skill and the base skill on the held-out test split.
 
-C4 (MetaSkill-Evolve, fast + slow loop) is out of scope. The adapter, split and rollout
-cache are built so C4 can reuse them.
+C4 (MetaSkill-Evolve, fast + slow loop) is not part of this integration. The adapter, split
+and rollout cache are built so C4 can reuse them; its setup is in
+`webmall_skills/docs/c4_metaskill_evolve.md`.
 
 ## Decisions
 
