@@ -41,6 +41,8 @@ OpenRouter budget (`CLAUDE.md`):
 
     .claude/skills/openrouter-balance/log_balance.sh "<what ran>"
 
+Optimizer calls are retried up to 4 times (waits of 60, 120, 300 s) before a run fails; the budget ledger is saved on every exit.
+
 The export refuses to overwrite an `--out` folder that exists and holds no `HISTORY.md`.
 
 ## Where outputs land
@@ -48,11 +50,12 @@ The export refuses to overwrite an `--out` folder that exists and holds no `HIST
 | What | Where |
 |---|---|
 | Evolution graph (nodes, iterations, meta updates) | `<out_root>/graph.json` |
-| Run settings | `<out_root>/config.json` |
+| Run settings and provenance (commits, start time) | `<out_root>/config.json` (`config_resume_N.json` if a resume used different settings) |
 | Val rollouts of the root skill | `<out_root>/root_val/` |
 | Per-iteration files | `<out_root>/iterations/itNN/` |
 | Per-meta-update files | `<out_root>/meta_updates/muNN/` |
 | Best skill so far | `<out_root>/best_skill.md` |
+| Val rollout cache (own namespace, post-H11; root val is re-run, ≈ $0.36) | `skillopt_results/rollout_cache_h11/` |
 | Cost ledger | `skillopt_results/c4_ledger.json` (pilot: `c4_pilot_ledger.json`) |
 | Exported lineage (committed) | `webmall_skills/skills/metaskill/` |
 

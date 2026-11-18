@@ -70,6 +70,13 @@ def test_productivity_counts_failed_children_as_zero():
     assert meta_productivity([]) == 0.0
     statuses = [ch["status"] for ch in w[0]["children"]]
     assert "failed (no edit)" in statuses
+    assert "archived" in statuses and "ok" not in statuses
+
+
+def test_window_labels_non_improving_child_not_archived():
+    g, root, a, c = setup()
+    w = branch_window(g, draft_for(g, a, 2, [0.5]), 1)
+    assert w[0]["children"][0]["status"] == "not archived"
 
 
 def test_trace_names_roles_and_policies():

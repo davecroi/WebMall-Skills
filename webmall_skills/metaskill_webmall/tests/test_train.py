@@ -9,7 +9,9 @@ from webmall_skills.metaskill_webmall.config import META_KEYS, load_config, load
 from webmall_skills.metaskill_webmall.graph import EvolutionGraph
 from webmall_skills.metaskill_webmall.rollouts import Rollouts, ValResult, make_adapter
 from webmall_skills.metaskill_webmall.tests.test_fast_loop import FakeRollouts as FastRollouts
-from webmall_skills.metaskill_webmall.train import run, run_and_stop
+from webmall_skills.metaskill_webmall import train as train_mod
+from webmall_skills.metaskill_webmall.train import provenance as real_provenance
+from webmall_skills.metaskill_webmall.train import run, run_and_stop, with_retries
 from webmall_skills.paths import resolve
 from webmall_skills.skillopt_webmall.budget import BudgetExceeded
 from webmall_skills.skillopt_webmall.tests.test_adapter import outcome
@@ -56,17 +58,24 @@ class Rolls(FastRollouts):
         return ValResult(0.5 + 0.01 * skill.count("extra"), [], False)
 
 
+@pytest.fixture(autouse=True)
+def fake_provenance(monkeypatch):
+    monkeypatch.setattr(train_mod, "provenance", lambda: {"repo_commit": "abc", "started_at": "t0"})
+
+
 def cfg():
     return replace(load_config(), iterations=5, meta_horizon=2, k_max=1, k_init=1)
 
 
 def test_five_iterations_meta_updates_after_2_and_4(tmp_path):
     ro = Rolls()
-    g = run(cfg(), tmp_path, FakeLLM(), ro)
+    assert run_and_stop(cfg(), tmp_path, FakeLLM(), ro) == 0
+    g = EvolutionGraph.load(tmp_path / "graph.json")
     assert g.completed_iterations() == 5
     assert [r.iteration for r in g.meta_updates] == [2, 4]
     assert (tmp_path / "best_skill.md").read_text() == g.best().skill
-    assert json.loads((tmp_path / "config.json").read_text())["iterations"] == 5
+    conf = json.loads((tmp_path / "config.json").read_text())
+    assert conf["iterations"] == 5 and conf["provenance"]["repo_commit"] == "abc"
     assert (tmp_path / "meta_updates/mu01").is_dir() and (tmp_path / "iterations/it05").is_dir()
     assert EvolutionGraph.load(tmp_path / "graph.json").completed_iterations() == 5
     assert ro.adapter.budget.saves == 1
@@ -123,3 +132,87 @@ def test_root_val_reuses_cache(tmp_path):
     g = run(c, tmp_path / "o", FakeLLM(), ro)
     assert len(calls) == n
     assert g.nodes["n0000"].utility == pytest.approx(0.04 * 0.5)
+
+
+def test_run_and_stop_saves_budget_on_error_and_interrupt(tmp_path):
+    class Boom(Rolls):
+        def val(self, skill, out_dir):
+            raise RuntimeError("boom")
+
+    ro = Boom()
+    with pytest.raises(RuntimeError):
+        run_and_stop(cfg(), tmp_path, FakeLLM(), ro)
+    assert ro.adapter.budget.saves == 1
+    ro2 = Rolls(interrupt_at=1)
+    with pytest.raises(KeyboardInterrupt):
+        run_and_stop(cfg(), tmp_path / "k", FakeLLM(), ro2)
+    assert ro2.adapter.budget.saves == 1
+
+
+def test_with_retries_fails_twice_then_succeeds():
+    calls, sleeps = [], []
+
+    def fn():
+        calls.append(1)
+        if len(calls) < 3:
+            raise ValueError("flaky")
+        return "ok"
+
+    assert with_retries(fn, (60, 120, 300), sleeps.append) == "ok"
+    assert len(calls) == 3 and sleeps == [60, 120]
+
+
+def test_with_retries_reraises_after_last_attempt_and_not_keyboard_interrupt():
+    sleeps, calls = [], []
+
+    def always():
+        calls.append(1)
+        raise ValueError("down")
+
+    with pytest.raises(ValueError):
+        with_retries(always, (60, 120, 300), sleeps.append)
+    assert len(calls) == 4 and sleeps == [60, 120, 300]
+
+    def interrupted():
+        raise KeyboardInterrupt
+
+    sleeps.clear()
+    with pytest.raises(KeyboardInterrupt):
+        with_retries(interrupted, (60,), sleeps.append)
+    assert sleeps == []
+
+
+def test_retry_defaults_are_injectable():
+    assert train_mod.RETRY_DELAYS == (60, 120, 300) and callable(train_mod._sleep)
+
+
+def test_config_json_provenance_and_resume_diff(tmp_path, capsys):
+    run(replace(cfg(), iterations=0), tmp_path, FakeLLM(), Rolls())
+    first = json.loads((tmp_path / "config.json").read_text())
+    assert first["provenance"] == {"repo_commit": "abc", "started_at": "t0"}
+    # same config on resume: nothing new
+    run(replace(cfg(), iterations=0), tmp_path, FakeLLM(), Rolls())
+    assert not list(tmp_path.glob("config_resume_*.json"))
+    # changed config: config_resume_1, then _2
+    run(replace(cfg(), iterations=0, seed=7), tmp_path, FakeLLM(), Rolls())
+    assert "warning" in capsys.readouterr().out
+    r1 = json.loads((tmp_path / "config_resume_1.json").read_text())
+    assert r1["seed"] == 7 and "provenance" in r1
+    run(replace(cfg(), iterations=0, seed=8), tmp_path, FakeLLM(), Rolls())
+    assert (tmp_path / "config_resume_2.json").exists()
+    assert json.loads((tmp_path / "config.json").read_text())["seed"] == first["seed"]
+
+
+def test_real_provenance_shape():
+    p = real_provenance()
+    assert {"repo_commit", "agentlab_commit", "browsergym_commit", "started_at"} <= p.keys()
+    assert p["optimizer_temperature"] is None and "provider default" in p["optimizer_temperature_note"]
+    assert p["repo_commit"] is None or len(p["repo_commit"]) == 40
+
+
+def test_redone_meta_update_dir_is_cleaned(tmp_path):
+    stale = tmp_path / "meta_updates" / "mu01" / "stale.txt"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("old")
+    run(cfg(), tmp_path, FakeLLM(), Rolls())
+    assert not stale.exists() and (tmp_path / "meta_updates/mu01/meta_failure_trace.txt").exists()

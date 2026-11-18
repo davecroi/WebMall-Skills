@@ -147,7 +147,10 @@ C4 reuses, unchanged, from `webmall_skills/skillopt_webmall/`:
 - rollouts through AgentLab with skill injection (`runner.py`, `agent_config.py`)
 - scoring with WebMall's formulas (`scoring.py`) and condensed trajectories for diagnosis (`trajectory.py`)
 - the val rollout cache keyed by skill-text hash (`cache.py`): children identical to an
-  earlier version are not re-run
+  earlier version are not re-run. C4 uses its own cache namespace
+  (`skillopt_results/rollout_cache_h11`, config key `cache_dir`), because the shared cache
+  predates harness change H11 (2026-11-17). The root val is therefore re-run (21 rollouts,
+  ≈ $0.36).
 - the test-leakage guard (`leakage.py`): a child that contains test-task phrases is rejected
   before its val rollouts. It applies to task-skill children only; meta-skill files never
   reach the agent.
@@ -181,7 +184,8 @@ more than C3 (up to 2.5× the candidates), and the cost columns make that visibl
    val batch.
 5. **Train batch:** 13 tasks round-robin over WebMall's 11 categories instead of 6 × 3.
 6. **Initial meta-skill:** written for this thesis (the paper's are not released), disclosed.
-7. **Single run, temperature 1.** Val scores are noisy (21 tasks; one task ≈ 0.046 of U), so
+7. **Single run.** The target agent uses temperature 1 (as C3); the optimizer sends no
+   temperature (provider default). Val scores are noisy (21 tasks; one task ≈ 0.046 of U), so
    ΔU > 0 can be a single task flipping. The same holds for C3's gate.
 8. **No Single-Level ablation.** C4 vs. C3 is a framework comparison (§1).
 9. **p_cross scope.** The paper's cross-branch probability p_cross = 0.2 is applied once per
@@ -194,6 +198,12 @@ more than C3 (up to 2.5× the candidates), and the cost columns make that visibl
 12. **Leak scoring.** A child rejected by the leakage guard is scored U = 0 without val
     rollouts, so its ΔU = −U_parent feeds P̂ (Eq. 3) and the Allocator's history; it never
     enters the archive.
+13. **Own val cache.** C4 does not share C3's rollout cache (`cache_dir`, §3): the cached
+    val rollouts predate H11, and mixing harnesses would bias root vs. children. The root val
+    is re-run (21 rollouts, ≈ $0.36).
+14. **Harness difference to C2/C3.** C2 and C3 (`glm_lite`, and its test run) ran before
+    harness change H11, while C4 runs with H11. Unless C1–C3 are re-run under H11, the C3 vs.
+    C4 comparison carries a harness difference.
 
 ## 6. How to argue it in the thesis
 
@@ -234,3 +244,7 @@ more than C3 (up to 2.5× the candidates), and the cost columns make that visibl
 - A run resumes from `graph.json`, and stops when the budget ledger is exhausted.
 - The lineage export (`export_lineage.py`) writes `webmall_skills/skills/metaskill/` and refuses to overwrite an `--out` folder that is not an earlier export (R4); the best skill is then selectable as `skill = "metaskill"`.
 - Raw outputs go to `skillopt_results/c4/`, the console log next to it, and a `budget_history.md` row is logged after every run (see `CLAUDE.md`).
+- Train batches repeat with period 2 (iterations 1, 3, 5 share one window and 2, 4 the other), like C3's epochs.
+- A meta update is skipped, not deferred, when iteration 2 or 4 has no children (all train tasks passed).
+- Initial K = 2 is the Allocator's fallback; the Allocator chooses K from iteration 1 on, and the m0 policy asks for K_max when there is no history.
+- The refreshed meta is committed only with that iteration's children (paper Alg. 1 lines 15–17; nodes are never revised in place), so an evolved meta is used only once one of those children is archived and selected (R13). `HISTORY.md` reports how many iterations ran under an evolved meta.

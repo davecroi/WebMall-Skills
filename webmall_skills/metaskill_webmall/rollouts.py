@@ -52,6 +52,7 @@ def make_adapter(cfg: C4Config, out_root: str | Path | None = None, **overrides)
     cache_dir, budget_ledger (replaces the config ledger)."""
     split_dir = str(resolve(cfg.split_dir))
     overrides.setdefault("budget_ledger", str(resolve(cfg.budget_ledger)))
+    overrides.setdefault("cache_dir", str(resolve(cfg.cache_dir)))
     adapter = WebMallAdapter(split_dir=split_dir, val_repeats=1, budget_usd=cfg.budget_usd,
                              price_input_per_m=cfg.price_input_per_m,
                              price_output_per_m=cfg.price_output_per_m,
@@ -91,10 +92,11 @@ class Rollouts:
 
     @staticmethod
     def worst(results: list[dict], rng: random.Random) -> dict | None:
-        if all(r["hard"] == 1 for r in results):
+        failed = [r for r in results if r["hard"] != 1 and not r.get("env_error")]
+        if not failed:
             return None
-        low = min((r["hard"], r["soft"]) for r in results)
-        return rng.choice([r for r in results if (r["hard"], r["soft"]) == low])
+        low = min((r["hard"], r["soft"]) for r in failed)
+        return rng.choice([r for r in failed if (r["hard"], r["soft"]) == low])
 
     @staticmethod
     def failure_trace(out_dir: Path, task_id: str) -> str:

@@ -3,6 +3,7 @@ import random
 import pytest
 
 from webmall_skills.metaskill_webmall.config import load_config
+from webmall_skills.paths import resolve
 from webmall_skills.metaskill_webmall.rollouts import (Rollouts, make_adapter, train_batch_ids,
                                                        utility)
 from webmall_skills.skillopt_webmall.leakage import build_test_blocklist
@@ -75,3 +76,18 @@ def test_make_adapter_uses_overridden_ledger_and_cache(fake_rollouts, tmp_path):
     a = fake_rollouts.adapter
     assert tmp_path in a.budget.ledger_path.parents
     assert tmp_path in a.cache.root.parents
+
+
+def test_make_adapter_defaults_to_h11_cache(tmp_path):
+    c = load_config()
+    a = make_adapter(c, out_root=tmp_path, budget_ledger=str(tmp_path / "ledger.json"))
+    assert a.cache.root == resolve(c.cache_dir) and a.cache.root.name == "rollout_cache_h11"
+
+
+def test_worst_ignores_env_errors():
+    rng = random.Random(0)
+    rs = [{"task_id": "a", "hard": 1, "soft": 1.0},
+          {"task_id": "b", "hard": 0, "soft": 0.0, "env_error": True},
+          {"task_id": "c", "hard": 0, "soft": 0.3, "env_error": False}]
+    assert Rollouts.worst(rs, rng)["task_id"] == "c"
+    assert Rollouts.worst([rs[0], rs[1]], rng) is None

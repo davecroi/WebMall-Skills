@@ -20,6 +20,10 @@ meta_init_dir: webmall_skills/metaskill_webmall/meta_init
 split_dir: webmall_skills/split/split_v2
 budget_usd: 15.0                # ceiling (spec s3: lower than C3's 25)
 budget_ledger: skillopt_results/c4_ledger.json
+# Own val-rollout cache namespace: the cache in skillopt_results/rollout_cache predates harness
+# change H11 (2026-11-17), so sharing it would score the root with the old harness and the
+# children with the new one. The root val is therefore re-run (21 rollouts, ~$0.36).
+cache_dir: skillopt_results/rollout_cache_h11
 # USD per 1M tokens for z-ai/glm-5.3-flash (same as C3)
 price_input_per_m: 0.04
 price_output_per_m: 0.10

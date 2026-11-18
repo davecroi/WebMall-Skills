@@ -47,6 +47,7 @@ class C4Config:
     split_dir: str
     budget_usd: float
     budget_ledger: str
+    cache_dir: str
     price_input_per_m: float
     price_output_per_m: float
     n_jobs: int

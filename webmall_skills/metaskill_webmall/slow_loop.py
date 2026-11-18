@@ -44,7 +44,10 @@ def branch_window(graph: EvolutionGraph, draft: IterationDraft, horizon: int) ->
             delta, status = 0.0, "failed (no edit)"
         else:
             delta = c.val.utility - parent.utility
-            status = "rejected (test_leakage)" if c.val.leaked else "ok"
+            if c.val.leaked:
+                status = "rejected (test_leakage)"
+            else:
+                status = "archived" if delta > 0 else "not archived"
         kids.append({"delta": delta, "status": status,
                      "change": c.proposal.change if c.proposal else ""})
     window = [{"iteration": draft.iteration, "parent": parent.id, "tag": diag.tag if diag else "",

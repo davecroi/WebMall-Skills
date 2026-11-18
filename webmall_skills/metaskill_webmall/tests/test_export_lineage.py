@@ -56,6 +56,30 @@ def test_export_layout_and_content(tmp_path):
     for f in ("config.json", "graph.json", "split_manifest.json", "ledger.json"):
         assert (out / "run" / f).exists()
     assert "c4_metaskill_evolve.md" in (out / "README.md").read_text()
+    readme = (out / "README.md").read_text()
+    assert "skills/lite/SKILL.md" in readme and "skills/base" not in readme
+
+
+def test_history_meta_column_and_evolved_count(tmp_path):
+    run, ledger = make_run(tmp_path)
+    g = EvolutionGraph.load(run / "graph.json")
+    g.add_child("n0003", 3, "skill0\nrule a\nrule b\nrule c\n", dict(META0, pi="unknown"), 0.6,
+                "ok", "tag-d", {"change": "c"}, [])
+    g.iterations.append(IterationRecord(2, "n0001", "tag-c", "an", 1, ["n0003"], "done", "mu01"))
+    g.iterations.append(IterationRecord(3, "n0003", "tag-d", "an", 1, ["n0004"], "done", None))
+    g.save(run / "graph.json")
+    out = tmp_path / "out"
+    export(run, out, ledger)
+    hist = (out / "HISTORY.md").read_text()
+
+    def meta_of(nid):
+        return [ln for ln in hist.splitlines() if ln.startswith(f"| {nid} ")][0].split("|")[9].strip()
+
+    assert "| Meta |" in hist
+    assert (meta_of("n0000"), meta_of("n0003"), meta_of("n0004")) == ("m0", "mu01", "?")
+    # iterations: 1 (parent n0000, m0), 2 (n0001, m0), 3 (n0003, mu01)
+    assert "Iterations run under an evolved meta-skill: 1 of 3" in hist
+
 
 
 def test_export_deterministic_and_replaces_previous_export(tmp_path):

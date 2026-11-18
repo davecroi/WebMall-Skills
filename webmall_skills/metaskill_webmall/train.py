@@ -12,8 +12,13 @@ import dataclasses
 import json
 import os
 import random
+import shutil
+import subprocess
 import sys
+import time
+from datetime import datetime, timezone
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 
 import yaml
@@ -27,6 +32,63 @@ from webmall_skills.paths import REPO_ROOT, resolve
 from webmall_skills.skillopt_webmall.budget import BudgetExceeded
 
 
+RETRY_DELAYS = (60, 120, 300)   # seconds between the up-to-4 attempts of one optimizer call
+_sleep = time.sleep
+
+
+def with_retries(fn: Callable, delays=None, sleep=None):
+    """Call fn(); on any Exception (not KeyboardInterrupt) sleep and retry once per delay,
+    then re-raise the last error."""
+    delays = RETRY_DELAYS if delays is None else delays
+    sleep = _sleep if sleep is None else sleep
+    for delay in delays:
+        try:
+            return fn()
+        except Exception as e:  # noqa: BLE001 - provider hiccups come in many types
+            print(f"[retry] optimizer call failed ({type(e).__name__}: {e}); retrying in {delay}s")
+            sleep(delay)
+    return fn()
+
+
+def _git_head(cwd: Path) -> str | None:
+    try:
+        r = subprocess.run(["git", "-C", str(cwd), "rev-parse", "HEAD"], capture_output=True,
+                           text=True, check=False)
+    except OSError:
+        return None
+    out = r.stdout.strip()
+    return out if r.returncode == 0 and out else None
+
+
+def provenance() -> dict:
+    return {
+        "repo_commit": _git_head(REPO_ROOT),
+        "agentlab_commit": _git_head(REPO_ROOT / "AgentLab"),
+        "browsergym_commit": _git_head(REPO_ROOT / "Browsergym"),
+        "optimizer_temperature": None,
+        "optimizer_temperature_note": "no temperature is sent to the optimizer (provider default)",
+        "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+
+
+def _write_config(out_root: Path, cfg: C4Config) -> None:
+    fields = dataclasses.asdict(cfg)
+    path = out_root / "config.json"
+    payload = json.dumps({**fields, "provenance": provenance()}, indent=2)
+    if not path.exists():
+        path.write_text(payload, encoding="utf-8")
+        return
+    old = json.loads(path.read_text(encoding="utf-8"))
+    old_fields = {k: v for k, v in old.items() if k != "provenance"}
+    if json.loads(json.dumps(fields)) == old_fields:
+        return
+    n = 1
+    while (out_root / f"config_resume_{n}.json").exists():
+        n += 1
+    (out_root / f"config_resume_{n}.json").write_text(payload, encoding="utf-8")
+    print(f"[warning] config differs from {path.name} on resume; wrote config_resume_{n}.json")
+
+
 def configure_llm(cfg: C4Config) -> LLM:
     from webmall_skills.skillopt_webmall.train import configure_env
 
@@ -35,7 +97,8 @@ def configure_llm(cfg: C4Config) -> LLM:
 
     set_optimizer_backend("openai_compatible")
     set_optimizer_deployment(cfg.model)
-    return lambda system, user, stage: chat_optimizer(system, user, stage=stage)[0]
+    return lambda system, user, stage: with_retries(
+        lambda: chat_optimizer(system, user, stage=stage)[0])
 
 
 def _write_best(out_root: Path, graph: EvolutionGraph) -> None:
@@ -45,9 +108,8 @@ def _write_best(out_root: Path, graph: EvolutionGraph) -> None:
 def run(cfg: C4Config, out_root: Path, llm: LLM, rollouts: Rollouts) -> EvolutionGraph:
     out_root = Path(out_root)
     out_root.mkdir(parents=True, exist_ok=True)
-    config_path, graph_path = out_root / "config.json", out_root / "graph.json"
-    if not config_path.exists():
-        config_path.write_text(json.dumps(dataclasses.asdict(cfg), indent=2), encoding="utf-8")
+    graph_path = out_root / "graph.json"
+    _write_config(out_root, cfg)
     if graph_path.exists():
         graph = EvolutionGraph.load(graph_path)
     else:
@@ -67,15 +129,15 @@ def run(cfg: C4Config, out_root: Path, llm: LLM, rollouts: Rollouts) -> Evolutio
                               out_root / "iterations" / f"it{t:02d}", rng)
         if t % cfg.meta_horizon == 0 and draft.children:
             idx = len(graph.meta_updates) + 1
-            meta, rec = update_meta(graph, draft, llm, cfg, out_root / "meta_updates" / f"mu{idx:02d}",
-                                    idx, rng)
+            mu_dir = out_root / "meta_updates" / f"mu{idx:02d}"
+            shutil.rmtree(mu_dir, ignore_errors=True)
+            meta, rec = update_meta(graph, draft, llm, cfg, mu_dir, idx, rng)
             graph.meta_updates.append(rec)
             commit_iteration(graph, draft, meta, rec.id)
         else:
             commit_iteration(graph, draft, parent.meta, None)
         graph.save(graph_path)
         _write_best(out_root, graph)
-    rollouts.adapter.budget.save()  # optimizer tokens spent after the last rollout
     return graph
 
 
@@ -89,8 +151,9 @@ def run_and_stop(cfg: C4Config, out_root: Path, llm: LLM, rollouts: Rollouts) ->
         graph_path = Path(out_root) / "graph.json"
         if graph_path.exists():
             _write_best(Path(out_root), EvolutionGraph.load(graph_path))
-        rollouts.adapter.budget.save()
         return 3
+    finally:
+        rollouts.adapter.budget.save()  # optimizer tokens spent after the last rollout, on every exit
 
 
 def main() -> None:
