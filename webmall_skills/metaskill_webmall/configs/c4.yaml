@@ -1,0 +1,26 @@
+# C4 MetaSkill-Evolve config. Spec: webmall_skills/docs/c4_metaskill_evolve.md
+# Flat keys = C4Config fields. Paths are relative to the repo root.
+model: z-ai/glm-5.3-flash       # via OpenRouter, all agents and rollouts
+iterations: 5                   # fast-loop iterations (spec s3: reduced from the paper for budget)
+meta_horizon: 2                 # H: meta-update every 2 iterations (spec s3)
+k_max: 2                        # max children per iteration (spec s3)
+k_init: 2                       # initial K
+eta: [1.0, 0.5, 0.25]           # eta weights for the retrieval/frontier score (Eq. 3/4)
+frontier_size: 3                # frontier size (spec s3)
+p_cross: 0.2                    # probability of cross-branch inspiration, applied per iteration
+l_same: 3                       # same-branch inspirations
+l_cross: 2                      # cross-branch inspirations
+overfetch: 3                    # retrieval over-fetch factor (3x)
+train_batch_size: 13            # 26 train tasks (split_v2) -> 2 batches
+seed: 42
+# utility = 0.96 * mean CR + 0.04 * mean per-task F1 over all 21 val tasks (same as C3's mixed gate)
+gate_mixed_weight: 0.04
+skill_init: webmall_skills/skills/lite/SKILL.md
+meta_init_dir: webmall_skills/metaskill_webmall/meta_init
+split_dir: webmall_skills/split/split_v2
+budget_usd: 15.0                # ceiling (spec s3: lower than C3's 25)
+budget_ledger: skillopt_results/c4_ledger.json
+# USD per 1M tokens for z-ai/glm-5.3-flash (same as C3)
+price_input_per_m: 0.04
+price_output_per_m: 0.10
+n_jobs: 5
