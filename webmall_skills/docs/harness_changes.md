@@ -312,8 +312,31 @@ H6), H12 does not shorten normal thoughts.
 | pilot child k2 val | 21 | 24 | 67.3M → 17.7M (−74 %) |
 | pilot train | 13 | 12 | 37.9M → 9.0M (−76 %) |
 
-None of the condensed thoughts was a normal one (all have hundreds of repeated lines). Expected
-cost per rollout: from about $0.05 back to about $0.02.
+None of the condensed thoughts was a normal one (all have hundreds of repeated lines).
+
+### Evidence: online check on train tasks (2026-11-18)
+
+`task_results/2026-11-18_check_h12/` (script `run_check.py`, `check_rows.json`, console log):
+the four train tasks that used the most tokens in the C4 pilot plus one normal control, lite
+skill, H11 + H12, z-ai/glm-5.3-flash, 5 parallel jobs, $0.28. The test split was not used.
+
+| Task | Pilot without H12: steps / input tokens / largest prompt | With H12: steps / input tokens / largest prompt / thoughts condensed |
+|---|---|---|
+| Cheapest_Offer_Specific_Requirements_Task10 | 40 / 7.05M / 399k | 41 / 1.06M / 47k / 0 |
+| Products_Satisfying_Vague_Requirements_Task3 | 50 / 2.47M / 99k | 44 / 1.05M / 44k / 4 |
+| Products_Fulfilling_Specific_Requirements_Task4 | 50 / 1.70M / 104k | 48 / 1.34M / 57k / 0 |
+| Products_Fulfilling_Specific_Requirements_Task8 | 47 / 1.23M / 86k | 50 / 1.46M / 62k / 4 |
+| EndToEnd_Task6 (control) | 27 / 0.41M / 24k | 48 / 0.90M / 55k / 0 |
+
+- H12 fired 8 times in 2 episodes. No prompt exceeded 62k tokens (AgentLab's 60k shrink target
+  is reachable again), against 86k–399k in the pilot. No environment errors, no relaunches.
+- These are the longest train episodes, so their ~1.1M input tokens (about $0.056 per rollout)
+  are an upper bound. Long episodes stay expensive because H11 keeps every normal thought and
+  retries resend the full prompt; H12 only removes the runaway tail. Estimated average over a
+  full C4 run, taking the pilot's root val and replacing its three runaway episodes by ~1.1M
+  tokens each: about 0.4M input tokens, roughly $0.02–0.03 per rollout.
+- Task outcomes differ between the runs in both directions (temperature 1, one run each), so this
+  check says nothing about accuracy.
 
 ### Tests
 

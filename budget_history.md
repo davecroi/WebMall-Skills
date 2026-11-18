@@ -29,3 +29,4 @@ Remaining balance of this project's API key (limit minus usage), logged after ev
 | 2026-11-17 21:13:14 CET | 73.2123 | 1.1786 | H11 check: 10 train tasks x 3 conditions (no skill, lite, glm_lite best), answer repair + retry from original prompt, n_jobs=5 (z-ai/glm-5.3-flash via Relace, task_results/2026-11-17_check_answer_repair/2026-11-17_19-43-09_study) |
 | 2026-11-18 17:22:08 CET | 70.3218 | 2.8905 | C4 pilot: MetaSkill-Evolve 1 iteration, K_max 2, lite init, own H11 val cache (z-ai/glm-5.3-flash, skillopt_results/c4_pilot) |
 | 2026-11-18 18:14:42 CET | 70.3109 | 0.0109 | C4 think-tag probe: 4 short GLM copy calls (z-ai/glm-5.3-flash) |
+| 2026-11-18 19:21:51 CET | 70.0315 | 0.2794 | H12 live check: 5 train tasks, lite skill, H11+H12 (z-ai/glm-5.3-flash, task_results/2026-11-18_check_h12) |
