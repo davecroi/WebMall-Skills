@@ -119,9 +119,8 @@ class EvolutionGraph:
         return chain[::-1]
 
     def same_branch(self, node_id: str) -> list[Node]:
-        line = set(self.lineage(node_id))
-        ids = set(line) | {n.id for n in self.nodes.values() if n.parent in line}
-        ids.discard(node_id)
+        """Ancestors of node_id (lineage without itself) plus its direct children."""
+        ids = set(self.lineage(node_id)[:-1]) | {c.id for c in self.children(node_id)}
         return [self.nodes[i] for i in sorted(ids)]
 
     def cross_branch(self, node_id: str) -> list[Node]:

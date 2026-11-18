@@ -160,8 +160,8 @@ def test_cross_branch_pool_only_with_probability(tmp_path):
     a = g.add_child(root.id, 1, "sa", meta(), 0.6, "ok", "checkout form", {"change": "ca"}, [])
     b = g.add_child(root.id, 1, "sb", meta(), 0.7, "ok", "checkout form", {"change": "cb"}, [])
     c = g.add_child(b.id, 2, "sc", meta(), 0.8, "ok", "checkout form", {"change": "cc"}, [])
-    # parent a: same branch = root (excluded) + root's children a, b; cross = c only
-    assert {n.id for n in g.cross_branch(a.id)} == {c.id}
+    # parent a (R10): same branch = ancestors {root} + own children (none); cross = b, c
+    assert {n.id for n in g.cross_branch(a.id)} == {b.id, c.id}
     class Half:
         def random(self):
             return 0.5

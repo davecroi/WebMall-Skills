@@ -56,8 +56,14 @@ def test_status_passthrough_for_leak_and_failed():
 
 def test_branches():
     g = g3()
-    assert {n.id for n in g.same_branch("n0003")} == {"n0000", "n0001", "n0002"}
-    assert {n.id for n in g.cross_branch("n0002")} == {"n0003"}
+    expected = {
+        "n0003": ({"n0000", "n0001"}, {"n0002"}),
+        "n0002": ({"n0000"}, {"n0001", "n0003"}),
+        "n0001": ({"n0000", "n0003"}, {"n0002"}),
+    }
+    for nid, (same, cross) in expected.items():
+        assert {n.id for n in g.same_branch(nid)} == same
+        assert {n.id for n in g.cross_branch(nid)} == cross
     for nid in g.nodes:
         same = {n.id for n in g.same_branch(nid)}
         cross = {n.id for n in g.cross_branch(nid)}
