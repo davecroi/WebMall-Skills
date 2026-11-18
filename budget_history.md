@@ -27,3 +27,5 @@ Remaining balance of this project's API key (limit minus usage), logged after ev
 | 2026-11-06 05:55:21 CET | 74.5787 | 1.9551 | SkillOpt glm_lite (z-ai/glm-5.3-flash optimizer+target, lite init, 2 epochs, n_jobs=5, skillopt_results/glm_lite) |
 | 2026-11-06 11:15:50 CET | 74.3909 | 0.1878 | run test_glm_lite_best: skills-test, 33 tasks, SkillOpt glm_lite best skill (step 2), n_jobs=5 Ray (z-ai/glm-5.3-flash, study 2026-11-06_10-49-25) |
 | 2026-11-17 21:13:14 CET | 73.2123 | 1.1786 | H11 check: 10 train tasks x 3 conditions (no skill, lite, glm_lite best), answer repair + retry from original prompt, n_jobs=5 (z-ai/glm-5.3-flash via Relace, task_results/2026-11-17_check_answer_repair/2026-11-17_19-43-09_study) |
+| 2026-11-18 17:22:08 CET | 70.3218 | 2.8905 | C4 pilot: MetaSkill-Evolve 1 iteration, K_max 2, lite init, own H11 val cache (z-ai/glm-5.3-flash, skillopt_results/c4_pilot) |
+| 2026-11-18 18:14:42 CET | 70.3109 | 0.0109 | C4 think-tag probe: 4 short GLM copy calls (z-ai/glm-5.3-flash) |
