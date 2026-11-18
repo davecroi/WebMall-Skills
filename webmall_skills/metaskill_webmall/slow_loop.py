@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import random
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from webmall_skills.metaskill_webmall import agents
@@ -80,7 +80,7 @@ def meta_failure_trace(window: list[dict], productivity: float, meta: MetaSkill)
             parts.append(f"- child {i}: delta U {c['delta']:+.4f}, status {c['status']}, "
                          f"edit: {str(c['change'])[:300]}")
         parts.append("")
-    parts.append("# The five policy files (current text)")
+    parts.append("# The five policy files (text before this update)")
     for k in META_KEYS:
         parts.append(f"## {k}: {ROLES[k]} ({META_FILES[k]})\n{meta[k]}\n")
     return "\n".join(parts)
@@ -105,6 +105,7 @@ def update_meta(graph: EvolutionGraph, draft: IterationDraft, llm: LLM, cfg: C4C
         target = META_KEYS[(update_index - 1) % len(META_KEYS)]
     _dump(out_dir / "analyzer.json", {**asdict(diagnosis), "final_target": target,
                                       "productivity": productivity})
+    diagnosis = replace(diagnosis, target=target)   # the Proposer must see the final target
 
     lineage = set(graph.lineage(parent.id))
     pool = list(graph.meta_updates)
@@ -129,19 +130,19 @@ def update_meta(graph: EvolutionGraph, draft: IterationDraft, llm: LLM, cfg: C4C
     _dump(out_dir / "allocator.json", {"k": k_m, "recent_deltas": recent})
 
     files = dict(m)
+    history: dict[str, list[Proposal]] = {j: [] for j in META_KEYS}   # same-file proposals, earlier rounds
     failure_text = (f"Most implicated component: {target} ({ROLES[target]})\n\n{trace}")
     for rnd in range(1, k_m + 1):
-        earlier: list[Proposal] = []
         proposals: dict[str, dict | None] = {}
         for j in META_KEYS:
             document = (f"Most implicated component: {target} ({ROLES[target]})\n"
                         f"File being edited: {j} ({ROLES[j]})\n\n{files[j]}")
             proposal = agents.propose(llm, m["pi"], document, diagnosis, failure_text, inspirations,
-                                      list(earlier), "c4_proposer_meta")
+                                      list(history[j]), "c4_proposer_meta")
             proposals[j] = asdict(proposal) if proposal else None
             if proposal is None:
                 continue
-            earlier.append(proposal)
+            history[j].append(proposal)
             text = agents.evolve(llm, m["epsilon"], files[j], proposal, "c4_evolver_meta")
             if text is not None:
                 files[j] = text

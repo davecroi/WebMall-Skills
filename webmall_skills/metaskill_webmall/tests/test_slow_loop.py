@@ -118,7 +118,10 @@ def run(g, d, llm, tmp_path, idx=1, seed=0):
 def test_round_robin_fallback_when_target_is_skill(tmp_path):
     g, root, a, c = setup()
     d = draft_for(g, a, 2, [0.7])
-    _, rec = run(g, d, FakeLLM(target="skill", k=1), tmp_path, idx=2)
+    llm = FakeLLM(target="skill", k=1)
+    _, rec = run(g, d, llm, tmp_path, idx=2)
+    pu = llm.of("c4_proposer_meta")[0][2]
+    assert "Target: psi" not in pu and "Target: sigma" in pu
     assert rec.target == "sigma" and rec.id == "mu02" and rec.parent == a.id
     _, rec = run(g, d, FakeLLM(target="pi", k=1), tmp_path, idx=2)
     assert rec.target == "pi"
@@ -145,8 +148,10 @@ def test_all_five_files_edited_and_children_accumulate(tmp_path):
     assert (tmp_path / "mu/meta_failure_trace.txt").exists()
     assert (tmp_path / "mu/analyzer.json").exists()
     # earlier proposals of the same round passed for diversity
-    assert "Earlier proposals" in llm.of("c4_proposer_meta")[1][2]
-    assert "Earlier proposals" not in llm.of("c4_proposer_meta")[0][2]
+    # earlier = same file's proposals from previous rounds only
+    props = llm.of("c4_proposer_meta")
+    assert all("Earlier proposals" not in props[i][2] for i in range(5))
+    assert all("Earlier proposals" in props[i][2] for i in range(5, 10))
 
 
 def test_failed_evolve_keeps_file(tmp_path):
@@ -175,3 +180,13 @@ def test_retrieval_uses_same_branch_meta_updates(tmp_path):
     run(g, d, llm, tmp_path)
     assert "mu01" in llm.of("c4_retriever_meta")[0][2]
     assert "updated psi" in llm.of("c4_proposer_meta")[0][2]
+
+
+def test_all_children_failed_and_zero_children(tmp_path):
+    g, root, a, c = setup()
+    d = draft_for(g, a, 2, [], failed=2)
+    _, rec = run(g, d, FakeLLM(k=1), tmp_path / "f")
+    assert rec.productivity == 0.0
+    d0 = IterationDraft(2, a, None, 0, [], "all_passed")
+    _, rec0 = run(g, d0, FakeLLM(k=1), tmp_path / "z")
+    assert rec0.productivity == 0.0 and rec0.id == "mu01"
