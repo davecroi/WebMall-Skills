@@ -22,8 +22,7 @@ def fake_rollouts(tmp_path):
     cfg = load_config()
     a = make_adapter(cfg, out_root=tmp_path, run_fn=run_fn, outcome_fn=lambda d, t: outcome(t, 0.5),
                      steps_fn=lambda d: [StepView(0, "u", "t", "", "click('1')", "", "TREE")],
-                     cache_dir=str(tmp_path / "cache"))
-    a.budget.path = tmp_path / "ledger.json"
+                     cache_dir=str(tmp_path / "cache"), budget_ledger=str(tmp_path / "ledger.json"))
     r = Rollouts(a, cfg)
     r.calls = calls
     return r
@@ -70,3 +69,9 @@ def test_train_and_failure_trace(fake_rollouts, tmp_path):
     assert len(res) == 13
     trace = fake_rollouts.failure_trace(tmp_path / "t", res[0]["task_id"])
     assert trace.startswith("USER: Task:") and "ASSISTANT:" in trace and "SYSTEM:" in trace
+
+
+def test_make_adapter_uses_overridden_ledger_and_cache(fake_rollouts, tmp_path):
+    a = fake_rollouts.adapter
+    assert tmp_path in a.budget.ledger_path.parents
+    assert tmp_path in a.cache.root.parents

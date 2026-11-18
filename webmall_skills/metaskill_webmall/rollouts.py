@@ -46,15 +46,16 @@ class ValResult:
     leaked: bool
 
 
-def make_adapter(cfg: C4Config, out_root: str | Path | None = None, **fakes) -> WebMallAdapter:
+def make_adapter(cfg: C4Config, out_root: str | Path | None = None, **overrides) -> WebMallAdapter:
     """Build the adapter and call setup() so train_items/val_items are populated.
-    out_root defaults to results_root(); fakes: run_fn, outcome_fn, steps_fn, cache_dir."""
+    out_root defaults to results_root(). overrides (tests): run_fn, outcome_fn, steps_fn,
+    cache_dir, budget_ledger (replaces the config ledger)."""
     split_dir = str(resolve(cfg.split_dir))
+    overrides.setdefault("budget_ledger", str(resolve(cfg.budget_ledger)))
     adapter = WebMallAdapter(split_dir=split_dir, val_repeats=1, budget_usd=cfg.budget_usd,
-                             budget_ledger=str(resolve(cfg.budget_ledger)),
                              price_input_per_m=cfg.price_input_per_m,
                              price_output_per_m=cfg.price_output_per_m,
-                             n_jobs=cfg.n_jobs, seed=cfg.seed, **fakes)
+                             n_jobs=cfg.n_jobs, seed=cfg.seed, **overrides)
     adapter.setup({"split_mode": "split_dir", "split_dir": split_dir,
                    "out_root": str(out_root or results_root())})
     return adapter
