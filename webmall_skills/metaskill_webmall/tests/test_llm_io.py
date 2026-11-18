@@ -60,7 +60,7 @@ def test_log_lines(tmp_path):
     r = rows[0]
     assert r["stage"] == "stage1"
     assert r["system"] == "S [[THINK_OPEN]]" and r["user"] == "U [[THINK_CLOSE]]"
-    assert r["response"] == "reply [[THINK_OPEN]]" or r["response"] == "reply <think>"
+    assert r["response"] == "reply <think>"
     assert r["ts"]
 
 
@@ -82,3 +82,23 @@ def test_log_error_line_and_propagation(tmp_path):
     assert row["stage"] == "st" and row["user"] == "u [[THINK_OPEN]]"
     assert row["error"].startswith("ValueError: bad")
     assert "response" not in row
+
+
+def test_none_reply_is_empty_string_and_logged_as_none(tmp_path):
+    log = tmp_path / "l.jsonl"
+    assert wrap_llm(lambda s, u, st: None, log)("s", "u", "st") == ""
+    assert json.loads(log.read_text().splitlines()[0])["response"] is None
+
+
+def test_log_write_failure_does_not_lose_reply_or_mask_error(tmp_path, capsys):
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    log = blocker / "sub" / "l.jsonl"      # parent is a file, so mkdir fails
+    assert wrap_llm(lambda s, u, st: "ok <think>", log)("s", "u", "st") == "ok <think>"
+    assert "warning" in capsys.readouterr().out.lower()
+
+    def boom(s, u, st):
+        raise ValueError("orig")
+
+    with pytest.raises(ValueError, match="orig"):
+        wrap_llm(boom, log)("s", "u", "st")

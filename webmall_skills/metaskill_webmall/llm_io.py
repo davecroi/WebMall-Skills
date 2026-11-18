@@ -27,11 +27,14 @@ def restore(text: str) -> str:
 
 
 def _append(log_path: Path, row: dict) -> None:
-    log_path.parent.mkdir(parents=True, exist_ok=True)
     row = {**row, "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    with open(log_path, "a", encoding="utf-8") as f:
-        f.write(json.dumps(row, ensure_ascii=False) + "\n")
-        f.flush()
+    try:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            f.flush()
+    except OSError as e:
+        print(f"[warning] could not write optimizer call log {log_path} ({type(e).__name__}: {e})")
 
 
 def wrap_llm(raw: LLM, log_path: Path | None = None) -> LLM:
@@ -48,5 +51,5 @@ def wrap_llm(raw: LLM, log_path: Path | None = None) -> LLM:
         if log_path is not None:
             _append(Path(log_path), {"stage": stage, "system": system, "user": user,
                                      "response": reply})
-        return restore(reply)
+        return restore(reply or "")
     return llm
