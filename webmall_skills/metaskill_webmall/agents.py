@@ -28,6 +28,7 @@ class Diagnosis:
     tag: str
     analysis: str
     target: str
+    target_valid: bool = True   # False if the model's own target was not in target_options
 
 
 @dataclass
@@ -110,11 +111,12 @@ def analyze(llm: LLM, policy: str, failure: str, target_options: list[str],
     tag = obj.get("tag")
     analysis = obj.get("analysis")
     if not (isinstance(tag, str) and tag.strip() and isinstance(analysis, str) and analysis.strip()):
-        return Diagnosis("unclassified failure", (raw or "")[:2000], target_options[0])
+        return Diagnosis("unclassified failure", (raw or "")[:2000], target_options[0], False)
     target = obj.get("target")
-    if target not in target_options:
+    valid = target in target_options
+    if not valid:
         target = target_options[0]
-    return Diagnosis(" ".join(tag.split()[:MAX_TAG_WORDS]), analysis.strip(), target)
+    return Diagnosis(" ".join(tag.split()[:MAX_TAG_WORDS]), analysis.strip(), target, valid)
 
 
 def _tokens(text: str) -> set[str]:
@@ -168,7 +170,12 @@ def retrieve(llm: LLM, policy: str, diagnosis: Diagnosis, same: list, cross: lis
     out: list[str] = []
     n_same = n_cross = 0
     for i in sel:
-        if not isinstance(i, str) or i in out:
+        if not isinstance(i, str):
+            continue
+        i = i.strip()
+        if i.lower().startswith("id="):
+            i = i[3:].strip()
+        if i in out:
             continue
         if i in same_ids and n_same < l_same:
             n_same += 1
@@ -194,7 +201,7 @@ def allocate(llm: LLM, policy: str, recent_deltas: list[float], analysis: str,
         return k_default
     try:
         k = int(float(k))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return k_default
     return max(1, min(k_max, k))
 
@@ -211,7 +218,7 @@ def propose(llm: LLM, policy: str, document: str, diagnosis: Diagnosis, failure:
         lines = []
         for ins in inspirations:
             lines.append(
-                f"- tag: {ins.get('tag', '')} | delta U: {ins.get('delta', 0.0):+.3f} | "
+                f"- tag: {ins.get('tag', '')} | delta U: {(ins.get('delta') or 0.0):+.3f} | "
                 f"edit: {str(ins.get('change', ''))[:400]}"
             )
         parts.append("## Inspirations (earlier edits)\n" + "\n".join(lines))
@@ -236,7 +243,26 @@ def propose(llm: LLM, policy: str, document: str, diagnosis: Diagnosis, failure:
     )
 
 
-_FENCE = re.compile(r"```(?:markdown|md)[ \t]*\n(.*)\n[ \t]*```", re.DOTALL)
+_OPEN = re.compile(r"^```(?:markdown|md)?\s*$", re.IGNORECASE)
+_INNER_OPEN = re.compile(r"^```\S")
+
+
+def _extract_fenced(raw: str) -> str | None:
+    """Body of the first outer fence, honouring nested code blocks; None if unclosed."""
+    lines = raw.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    start = next((i for i, ln in enumerate(lines) if _OPEN.match(ln.strip())), None)
+    if start is None:
+        return None
+    depth = 0
+    for j in range(start + 1, len(lines)):
+        t = lines[j].strip()
+        if t == "```":
+            if depth == 0:
+                return "\n".join(lines[start + 1:j])
+            depth -= 1
+        elif _INNER_OPEN.match(t):
+            depth += 1
+    return None
 
 
 def _sha(text: str) -> str:
@@ -252,10 +278,10 @@ def evolve(llm: LLM, policy: str, document: str, proposal: Proposal,
         "Return the complete edited document in one ```markdown fenced block."
     )
     raw = llm(_system(EVOLVER_FRAME, policy), user, stage) or ""
-    m = _FENCE.search(raw)
-    if not m:
+    body = _extract_fenced(raw)
+    if body is None:
         return None
-    new = m.group(1).strip()
+    new = body.strip()
     if not new:
         return None
     if _sha(new) == _sha(document) or _sha(new) == _sha(document.strip()):

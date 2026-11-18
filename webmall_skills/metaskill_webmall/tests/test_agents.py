@@ -30,16 +30,17 @@ def test_policy_is_in_system_prompt():
 def test_analyze_fallback_on_garbage():
     opts = ["A", "B"]
     d = analyze(FakeLLM("no json"), "p", "trace", opts)
-    assert d == Diagnosis("unclassified failure", "no json", "A")
+    assert d == Diagnosis("unclassified failure", "no json", "A", False)
 
 
 def test_analyze_forces_target_into_options():
     llm = FakeLLM('{"tag": "x " , "analysis": "a", "target": "skill"}')
-    assert analyze(llm, "p", "trace", list(META_KEYS)).target == "psi"
+    d = analyze(llm, "p", "trace", list(META_KEYS))
+    assert d.target == "psi" and d.target_valid is False
     long_tag = " ".join(f"w{i}" for i in range(30))
     llm = FakeLLM('```json\n{"tag": "%s", "analysis": "a", "target": "pi"}\n```' % long_tag)
     d = analyze(llm, "p", "trace", list(META_KEYS))
-    assert d.target == "pi" and len(d.tag.split()) == 15
+    assert d.target == "pi" and d.target_valid is True and len(d.tag.split()) == 15
 
 
 def test_analyze_truncates_long_failure_from_middle():
@@ -107,3 +108,52 @@ def test_evolver_rejects_noop_and_truncation():
     llm = FakeLLM("Here:\n" + fence(new))
     assert evolve(llm, "p", doc, prop) == new.strip()
     assert llm.calls[0][2] == "c4_evolver"
+
+
+def test_allocate_overflow_falls_back():
+    assert allocate(FakeLLM('{"k": Infinity}'), "p", [], "a", 2, 1) == 1
+    assert allocate(FakeLLM('{"k": 1e999}'), "p", [], "a", 2, 1) == 1
+
+
+def test_retrieve_accepts_id_prefix():
+    same = [item("n0001", "t")]
+    out = retrieve(FakeLLM('{"selected": [" id=n0001 "]}'), "p", Diagnosis("t", "a", "x"), same, [], 1, 1)
+    assert out == ["n0001"]
+
+
+def test_propose_handles_none_delta():
+    llm = FakeLLM('{"change": "c"}')
+    out = propose(llm, "p", "doc", Diagnosis("t", "a", "s"), "f", [{"tag": "q", "delta": None, "change": "z"}], [])
+    assert out is not None
+
+
+DOC = "# Skill\n" + "line of text here\n" * 20
+PROP = Proposal("S", "c", "r")
+NEW = DOC + "extra rule\n"
+
+
+def ev(reply):
+    return evolve(FakeLLM(reply), "p", DOC, PROP)
+
+
+def test_evolver_fence_variants():
+    assert ev(f"```\n{NEW}```") == NEW.strip()
+    assert ev(f"```Markdown\n{NEW}```") == NEW.strip()
+    assert ev(f"```MD\n{NEW}```") == NEW.strip()
+    assert ev(f"```markdown\n{NEW}```".replace("\n", "\r\n")) == NEW.strip()
+
+
+def test_evolver_unclosed_fence_is_none():
+    assert ev(f"```markdown\n{NEW}") is None
+
+
+def test_evolver_trailing_explanation_not_included():
+    out = ev(f"```markdown\n{NEW}```\nNote:\n```python\nx = 1\n```\n")
+    assert out == NEW.strip() and "x = 1" not in out
+
+
+def test_evolver_inner_code_block_preserved():
+    inner = "# Skill\n" + "line of text here\n" * 20 + "```bash\nls -la\n```\nafter\n"
+    out = evolve(FakeLLM(f"```markdown\n{inner}```"), "p", DOC, PROP)
+    assert out == inner.strip()
+    assert evolve(FakeLLM(f"```markdown\n{inner}"), "p", DOC, PROP) is None
