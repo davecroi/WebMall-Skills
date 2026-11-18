@@ -1,11 +1,11 @@
 # Condition C4: MetaSkill-Evolve on WebMall (setup and thesis justification)
 
-This document fixes the setup of condition C4 before it is implemented. It records what C4
+This document fixes the setup of condition C4 (implemented in `webmall_skills/metaskill_webmall/`). It records what C4
 is, how it maps to the original paper, where and why it deviates, and how it relates to the
 other three conditions. It is meant both as the reference for the implementation and as the
 source for the "Experimental conditions" and "Slow loop" sections of the thesis.
 
-Agreed on 2026-11-18. Last updated: 2026-11-18. Status: design agreed, not implemented.
+Agreed on 2026-11-18. Last updated: 2026-11-18. Status: implemented, not yet run.
 
 Reference paper: Z. Wang, M. Yan, J. Bi, S. Yan, V. Tresp, Y. Ma. *MetaSkill-Evolve:
 Recursive Self-Improvement of LLM Agents via Two-Timescale Meta-Skill Evolution.*
@@ -184,6 +184,16 @@ more than C3 (up to 2.5× the candidates), and the cost columns make that visibl
 7. **Single run, temperature 1.** Val scores are noisy (21 tasks; one task ≈ 0.046 of U), so
    ΔU > 0 can be a single task flipping. The same holds for C3's gate.
 8. **No Single-Level ablation.** C4 vs. C3 is a framework comparison (§1).
+9. **p_cross scope.** The paper's cross-branch probability p_cross = 0.2 is applied once per
+   iteration: with probability 0.2 the cross-branch candidates enter retrieval in that
+   iteration, otherwise only the same-branch pool is searched.
+10. **Frontier and parent.** The frontier is the top 3 of the archive by Eq. 4 and the parent
+    is its first entry (the argmax of Eq. 4); the other two frontier entries are not sampled.
+11. **Branch definition.** Same branch of a node v = its ancestors plus its own children;
+    cross branch = every other non-root node except v (siblings and their subtrees included).
+12. **Leak scoring.** A child rejected by the leakage guard is scored U = 0 without val
+    rollouts, so its ΔU = −U_parent feeds P̂ (Eq. 3) and the Allocator's history; it never
+    enters the archive.
 
 ## 6. How to argue it in the thesis
 
@@ -207,16 +217,20 @@ more than C3 (up to 2.5× the candidates), and the cost columns make that visibl
   much more headroom (+6.4 / +8.1 points over Single-Level on OfficeQA / SealQA, +1.9 on the
   near-ceiling ALFWorld), with 5 iterations on a larger val set.
 
-## 7. Left to the implementation
+## 7. Implementation decisions
 
-- Agent calls: structured JSON outputs per agent (as SkillOpt's optimizer uses) or
-  tool-calling agents writing files (as Appendix A describes). Either way the Evolver checks
-  that the file hash changed and that the skill still parses; a no-op edit counts as a
-  failed child.
-- Graph storage: SQLite (as in the paper) or JSON under the run directory, with full
-  provenance per node: parent, inspirations, s, m, U, ΔU, selection count, tag φ.
-- Lineage export analogous to `export_lineage.py`, to `webmall_skills/skills/metaskill/`
-  (task-skill versions and meta-skill versions per node), so the best skill becomes
-  selectable as `skill = "metaskill"`.
-- Raw outputs in `skillopt_results/c4/`, the console log next to it, and a
-  `budget_history.md` row after every run (see `CLAUDE.md`).
+- Graph storage is JSON (`graph.json`, written atomically after every iteration), not SQLite.
+- Agents are structured-JSON calls through SkillOpt's `chat_optimizer`: a fixed output frame plus the evolvable policy appended.
+- The Evolver rewrites the full document; a nested-fence parser extracts it, and a changed hash, non-empty text and a 50 % length floor are checked.
+- p_cross is applied per iteration (whether cross-branch candidates enter retrieval), see §5.9.
+- The frontier is the archive's top 3 by Eq. 4 and the parent is its first entry, see §5.10.
+- Branch pools (R10): same branch = ancestors + own children, cross = the rest, see §5.11.
+- A failed child (no proposal or no valid edit, R9) is stored with the parent's skill and utility, status "failed (no edit)", ΔU = 0.
+- A leaked child scores U = 0, so its ΔU = −U_parent feeds P̂ and the allocator history, see §5.12.
+- When the slow-loop Analyzer's target is invalid (R7, `target_valid` False), the round-robin over ψ, σ, α, π, ε is used.
+- The slow-loop Proposer refines the same file across rounds (R11).
+- The Allocator's history is the last 4 child deltas along the lineage.
+- A redone iteration starts from a clean directory (R6).
+- A run resumes from `graph.json`, and stops when the budget ledger is exhausted.
+- The lineage export (`export_lineage.py`) writes `webmall_skills/skills/metaskill/` and refuses to overwrite an `--out` folder that is not an earlier export (R4); the best skill is then selectable as `skill = "metaskill"`.
+- Raw outputs go to `skillopt_results/c4/`, the console log next to it, and a `budget_history.md` row is logged after every run (see `CLAUDE.md`).
