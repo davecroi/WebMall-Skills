@@ -34,3 +34,4 @@ Remaining balance of this project's API key (limit minus usage), logged after ev
 | 2026-11-19 15:42:16 CET | 63.4155 | 0.6591 | C4 held-out test: metaskill (n0006) on webmall_skills_test, 33 tasks, H11+H12 (z-ai/glm-5.3-flash, task_results/2026-11-19_14-21-14_...-skill-metaskill-on-webmall-skills-test-ax-m) |
 | 2026-11-19 17:22:51 CET | 62.5289 | 0.8866 | C1 re-run under H11+H12: no skill on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results) |
 | 2026-11-19 18:51:46 CET | 61.9754 | 0.5535 | C2 re-run under H11+H12: lite skill on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results) |
+| 2026-11-19 19:11:14 CET | 61.8424 | 0.1330 | C2 test re-run: relaunch of 2 sleep-killed tasks (EndToEnd_Task7, Find_Compatible_Products_Task1), lite, H11+H12 (z-ai/glm-5.3-flash, task_results/2026-11-19_17-22-56_...) |
