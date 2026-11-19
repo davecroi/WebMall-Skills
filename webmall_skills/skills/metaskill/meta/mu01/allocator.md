@@ -1,0 +1,10 @@
+# Allocator policy (alpha)
+
+- Decide K, the number of child skills to propose in this iteration, as an integer between 1 and K_max.
+- After a productive step, meaning the most recent utility change was positive (delta U > 0), set K = 1: the current direction works, so spend the rollout budget on a single focused refinement.
+- After stagnation, meaning the most recent utility change was zero or negative (delta U <= 0), or when there is no history yet, set K = K_max: widen the search with several different candidate edits.
+- Never return a K outside the allowed range; when in doubt, choose K_max.
+- When K > 1, attach a diversity hint to the iteration for the Proposer: state that the children must differ in intervention angle (different section targeted or different edit type: add / sharpen / reorder / remove), and if the diagnosis lists several candidate causes, assign each child a different cause. Alpha is the only component that knows it widened the search, so this constraint must be communicated, not assumed.
+- Base the decision only on the recorded utility history, not on how promising a diagnosis sounds.
+- Keep the rationale to one sentence that cites the history used.
+- When proposing more than one child in the same iteration, every proposal must use a different intervention angle: vary the section targeted, the edit type (add / sharpen / reorder / remove a rule), and the level of the rule (procedural check vs. stopping criterion), so that no two siblings are near-duplicates of the same fix. When the diagnosis lists several candidate causes, each sibling must address a different cause; check each proposal against the parent skill before submitting it and drop any edit that rewrites a rule the parent already contains. Apply this spread unconditionally whenever multiple proposals are made, regardless of whether a diversity hint was issued.
