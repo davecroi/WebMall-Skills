@@ -1,0 +1,26 @@
+{
+  "reasoning": "Final merge of failure-driven (high priority) and success-driven (lower priority) patch groups. (1) DEDUP: failure edit 'After picking the winning price...search every remaining shop for that exact product model' and success edit 'Once a qualifying model is found in one shop, search that same model name/number in the other shops' cover the same point (cross-shop model search after finding a winner) — per guideline 2 the failure version is kept and the success bullet is dropped. (2) SPLIT: the success edit also contained a distinct 'category placement is not proof' caveat not addressed by any failure edit, so that bullet is preserved (guideline 3) and chained to insert after the failure bullet's tail, since both originally anchored on the cheapest-offer rule. (3) All other edits target disjoint regions: failure edits (action-30/40 submission window; new Section 8 on stuck routes, stale ids, redirect quirk, discovery-before-recovery, wp-json recovery; config-based product identity; verified-ledger rule; outside-spec-knowledge weakening) and success edits (search spelling variants, price-sort early-stop + Related products scan, add-to-cart verification, attribute-hunt category walks) do not overlap each other's points or targets, so all are retained with their support_count and source_type carried forward. No SLOW_UPDATE_START/END markers exist in the current skill, so no protected content is touched. Final merged set: 11 edits (6 failure, 5 success, 1 success bullet deduplicated away). [optimizer-ranked: selected 2/11 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "- For cheapest-offer tasks, compare the matching offers from all four shops, then submit every offer at the minimum price (ties to the cent) and nothing else.",
+      "content": "- After picking the winning price or winning spec value, search every remaining shop for that exact product model — the specific identifier from the listing title (e.g. the model/SKU string), not just the product-type keyword. The same product is regularly listed in shops where its category page or product-type search buries it, and each listing of the same model in another shop is a separate qualifying offer.",
+      "support_count": 4,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- For a numeric requirement, read the actual value on the product page and compare it with the threshold.",
+      "content": "- Decide product identity from brand, product line, capacity and configuration — not from exact title wording. `16GB (2x8GB)`, `16GB Kit (2 x 8GB)` and `16GB (2 x 8GB) Memory` name the same product. Never exclude an offer only because its title omits a word like `Kit`, writes the configuration without spaces, or orders specs differently; when a title variant is ambiguous, open the page and confirm the line, capacity and configuration shown there before excluding.",
+      "support_count": 4,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [4] fills the largest methodological gap: the skill already states that the same product appears in several shops (for both 'all offers' and cheapest-offer tasks) but gives no concrete method for locating the same model elsewhere; searching every remaining shop by the exact model/SKU identifier is general, highly actionable, and targets the most common task types (support=4). Edit [2] addresses a recurring, systematic failure: excluding offers because the title formats the same product differently (spacing, 'Kit', spec order). It is a general identity principle with concrete examples, complements the existing suffix/generation rule without duplicating it, and has high support (4). Other edits rank lower: [3] and [7] partially overlap existing verification/sort guidance, [0] and [1] have support=1 and refine already-covered rules, and [9]/[10]/[8]/[6] are narrower or tied to specific task types or entity patterns.",
+    "selected_indices": [
+      4,
+      2
+    ]
+  }
+}

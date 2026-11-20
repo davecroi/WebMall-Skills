@@ -1,0 +1,42 @@
+{
+  "reasoning": "All 4 failure-driven edits are kept verbatim (highest priority, each backed by 3 failure traces): the submission reserve, the navigation-recovery rules (single-result redirect, URL-unchanged retry), evidence-based judgment of non-numeric attribute requirements, and per-shop category-page enumeration sorted by price. Two success edits overlapped with failure content and were deduplicated: (a) the success replace of the numeric-requirement line was dropped because its 'open the listing and confirm the attribute before include/exclude' point is fully covered by the failure edit's non-numeric evidence rule; (b) the high-support success append to §6 was trimmed to its unique technical details (header search is products-only, raw ?s= URLs also match blog posts, ?orderby=price and /product-category/ URL patterns) because category-page enumeration, pagination-to-the-end and brand-word fallback are already covered by the failure edit in §5 and the spec-token replacement in §6. All remaining success edits cover patterns absent from the failure set (ledger of verified-empty shops, ### multi-offer separator, pick-by-click dropdown handling with re-pick/verify, cart confirmation, category-tag/breadcrumb caution, related-products scan, spec-token queries) and are kept, with only clauses that literally repeat the existing timeout line removed. [optimizer-ranked: selected 4/12 edits]",
+  "edits": [
+    {
+      "op": "append",
+      "target": "## 6. Searching",
+      "content": "\n- The header search box searches products only; a raw `?s=...` URL also matches blog posts. If results look like articles without prices, open the product's category page (e.g. `/product-category/memory/`) and sort it by price (`?orderby=price` in the URL) to enumerate and compare candidates.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "replace",
+      "target": "- Country / Region and State / County are search boxes, not text fields: click the box, type in its search field, then pick the option.",
+      "content": "- Country / Region and State / County are dropdown search boxes: click the box to open the list, then click the option from it. The inner search field may be read-only (typing can fail), so clicking the listed option directly is the reliable path. If the field still shows the old value after picking, reopen the dropdown and pick again, and verify the value before clicking Place order.",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "replace",
+      "target": "By about action 30, stop searching: finish any checkout, then submit the offers in your ledger.",
+      "content": "By about action 30, stop searching: finish any checkout, then submit the offers in your ledger. Keep a submission reserve: once fewer than about 8 actions remain, stop verifying and submit whatever your ledger holds — a partial answer earns credit, a submission that never happens scores 0.",
+      "support_count": 3,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- Match the requested product type exactly. An accessory, adapter, cover or refurbished unit is not the product itself unless the task asks for it. A model name with an extra suffix, a different generation or a different capacity is a different product.",
+      "content": "\n- Judge attributes from the product's own page, not from the shop's category tag or breadcrumb: a listing filed under a 'Mechanical' category can still be a membrane keyboard, and vice versa.",
+      "support_count": 4,
+      "source_type": "success"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "[11] ranks first: with the highest support (8 traces) it fixes a widespread failure (raw ?s= searches matching blog posts) and fills a real gap with a concrete remedy (product-category pages + orderby=price) that also covers most of edit [8]'s content. [3] is second: checkout dropdowns recur (support 4) and failure there is decisive (no order-received page); it corrects the current typing advice and adds a verify-before-Place-order step. [0] is third: although support is 3, it prevents the single worst outcome — a run expiring with the ledger never submitted — and adds a concrete reserve trigger that the existing 'stop searching at action 30' rule lacks. [5] is fourth: support 4, a general principle (judge attributes from the product's own page, not category tags) that fills a gap in offer selection without duplicating section 5. Near-misses skipped: [6] overlaps [5]; [8] overlaps [11]; [10], [7], [4] are strong but refinement/tactic-level rather than gap-filling general rules; [2] and [1] had the lowest support.",
+    "selected_indices": [
+      11,
+      3,
+      0,
+      5
+    ]
+  }
+}

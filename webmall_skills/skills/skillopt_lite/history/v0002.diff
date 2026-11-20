@@ -1,0 +1,23 @@
+--- v0000.md
++++ v0002.md
+@@ -31,6 +31,7 @@
+ 
+ - Match the requested product type exactly. An accessory, adapter, cover or refurbished unit is not the product itself unless the task asks for it. A model name with an extra suffix, a different generation or a different capacity is a different product.
+ - For a numeric requirement, read the actual value on the product page and compare it with the threshold.
++- If a candidate's required value is missing from the listing and the product page, treat it as unknown, not as a failure: keep it on a maybe-list and include it if the model clearly is the requested product type. Excluding an offer requires positive evidence it fails, not just missing data.
+ - For a vague request, first name the one concrete product type that fits every clue, then search for that type.
+ - For "all offers" tasks, the same product is often sold in several shops, and one shop can have several matching listings. Submit one URL per qualifying listing and none that fails a requirement.
+ - For cheapest-offer tasks, compare the matching offers from all four shops, then submit every offer at the minimum price (ties to the cent) and nothing else.
+@@ -39,4 +40,11 @@
+ 
+ - Submit a search by pressing Enter in the search field.
+ - A click that reports a timeout often worked anyway because the page was still loading. Check the URL and page before you retry.
+-- If a search finds nothing, use a shorter query: brand plus model number, the product-type word, or a common abbreviation or synonym. Titles may give attributes such as colour in another language or as a code, so check listings the query might have missed.
++- If a search finds nothing, use a shorter query: brand plus model number, the product-type word, or a common abbreviation or synonym; then retry with the product-only search URL (`?s=TERM&post_type=product`) or the shop's product category page for that type. Titles may give attributes such as colour in another language or as a code, so check listings the query might have missed. A search that returns a blog post, "nothing found", or a pile of unrelated products does not prove the shop lacks the item: conclude "this shop has no offer" only after both the category page and a product search came up empty.
++
++## 7. Verify every action's effect
++
++- After a click that errors or times out, first check the URL and page — the action often worked anyway. If the new page is wrong or unrelated (e.g. it resolved to a hidden dropdown option or the wrong product), do not click the same element again: re-read the page and click the `link` element whose visible text contains the product name.
++- After any click that should navigate, check the URL in the next observation. If it did not change, retry once from a fresh observation; if it still fails, take a different route (search box or category page) instead of hammering the same element. If your action output becomes garbled or the same click repeats many times without any page change, stop immediately: re-observe the page and choose a different action or target — repeating a stuck click burns the budget with zero progress.
++- After clicking a search-result link, check that the loaded page's title and price match the listing you intended. If the page shows a different product or price than the snippet, go back and re-open the listing before trusting it.
++- Never build a product URL from a title — slugs are unpredictable and may include extra words from the title, and guessed URLs usually 404. A product URL is valid only once the page has actually opened in your tab; if you could not open it, do not put it in your ledger.

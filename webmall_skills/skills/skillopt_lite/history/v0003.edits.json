@@ -1,0 +1,26 @@
+{
+  "reasoning": "Failure edit (missed cheaper qualifying offer across shops) takes priority: it replaces the cheapest-offer bullet in Section 5 with itself plus two corrective bullets (category-page price-sorted exhaustive verification; immediate cross-shop model search). It does not conflict with any success edit, so it is preserved in full. The success insert_after that shared the same anchor is retargeted to the end of the failure replacement so the corrective bullets land first and the reinforcement bullets ('find cheapest and order' task shape; title-based fail triage limited to title-visible specs) follow without contradicting the failure's exhaustive-verification rule — they cover disjoint cases (title-visible spec fails vs description-only attributes). All other success edits cover patterns absent from the failure patch and from the skill (spec-value/model-token queries, pagination, price-sort mechanics, submission formats, stale-bid refresh) and are kept with their support counts. Success edit 6's target was garbled ('...click the `link` submits nothing.'); it is normalized to the exact Section 7 bullet. No edit touches a protected section. [optimizer-ranked: selected 2/7 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "- On the solution page, fill the text box, then click **Submit Final Result**. Filling the box alone submits nothing.",
+      "content": "- The grader extracts product URLs from the submitted text, so plain lines like `Offer1: <URL>###Offer2: <URL>` are enough — no extra formatting needed.\n- For a checkout-only task (the product page is given in the task), submit exactly `Done` on the solution page after the order-received page appears; there are no offer URLs to report.",
+      "support_count": 6,
+      "source_type": "success"
+    },
+    {
+      "op": "replace",
+      "target": "conclude \"this shop has no offer\" only after both the category page and a product search came up empty.",
+      "content": "conclude \"this shop has no offer\" only after both the category page and a product search came up empty — walking every page of each, since results and category listings are paginated at about 9–16 items per page.\n- Where a 'Shop order' / 'Sort by' dropdown exists, sort by price to shortcut the scan (or append `&orderby=price` to the search URL): price low→high puts the cheapest matching offers first, and price high→low surfaces the most expensive, usually highest-spec items, so the first page or two of the sorted list can settle a whole shop. The sort can be imperfect on some shops, so still skim the first result pages instead of trusting the order blindly.",
+      "support_count": 6,
+      "source_type": "success"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [5] has the highest support (6) and fills a genuine gap: the skill never says what text to put on the solution page (plain URL lines suffice) or how to handle checkout-only tasks (submit 'Done'), which are submission-correctness failures that directly zero out scores. Edit [4] also has support 6 and fixes a recurring, widespread failure pattern around pagination — agents concluding 'no offer' or missing the cheapest listing because they only read page 1 — and adds a concrete, general efficiency lever (sort by price / &orderby=price) that no existing rule covers. Between the two pagination edits ([3] vs [4]), [4] is strictly richer: it covers the no-offer proof, quantifies page sizes, and adds price sorting, making [3] largely redundant. Edits [1] (depends on [0]'s inserted text existing), [0] (support only 1, scoped to a narrow cheapest-offer sub-case), [2] (modest search-query refinement), and [6] (useful but lower support, partially covered by existing 'retry from a fresh observation' advice) rank below.",
+    "selected_indices": [
+      5,
+      4
+    ]
+  }
+}
