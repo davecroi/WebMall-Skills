@@ -36,3 +36,4 @@ Remaining balance of this project's API key (limit minus usage), logged after ev
 | 2026-11-19 18:51:46 CET | 61.9754 | 0.5535 | C2 re-run under H11+H12: lite skill on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results) |
 | 2026-11-19 19:11:14 CET | 61.8424 | 0.1330 | C2 test re-run: relaunch of 2 sleep-killed tasks (EndToEnd_Task7, Find_Compatible_Products_Task1), lite, H11+H12 (z-ai/glm-5.3-flash, task_results/2026-11-19_17-22-56_...) |
 | 2026-11-20 02:18:32 CET | 58.5867 | 3.2557 | SkillOpt glm_lite_h12: C3 re-run under H11+H12 (z-ai/glm-5.3-flash optimizer+target, lite init, 2 epochs, n_jobs=5, skillopt_results/glm_lite_h12) |
+| 2026-11-20 03:12:32 CET | 57.9551 | 0.6316 | C3 test under H11+H12: skillopt_lite (glm_lite_h12 best v0003) on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results) |
