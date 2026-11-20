@@ -119,3 +119,29 @@ def test_check_paths_accepts_the_c3_config_from_any_cwd(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     check_paths({"skill_init": "webmall_skills/skills/base/SKILL.md",
                  "split_dir": "webmall_skills/split/split_v2"})
+
+
+def _load_cfg(monkeypatch, tmp_path, config):
+    mod = train_skillopt.register()
+    monkeypatch.setattr(sys, "argv", ["train", "--config", str(config),
+                                      "--out_root", str(tmp_path / "run")])
+    return mod.load_config(mod.parse_args())
+
+
+def test_qwen_config_changes_only_model_seed_jobs_cache_ledger_and_prices(monkeypatch, tmp_path):
+    glm = _load_cfg(monkeypatch, tmp_path, train_skillopt.C3_CONFIG)
+    qwen = _load_cfg(monkeypatch, tmp_path, train_skillopt.C3_CONFIG.with_name("c3_qwen37.yaml"))
+    changed = {k for k in glm.keys() | qwen.keys() if glm.get(k) != qwen.get(k)}
+    # c3.yaml's GLM runs set skill_init, n_jobs, cache_dir and budget_ledger on the command line
+    assert changed == {"optimizer_model", "target_model", "skill_init", "n_jobs", "cache_dir",
+                       "budget_ledger", "price_input_per_m", "price_output_per_m"}
+    assert qwen["optimizer_model"] == qwen["target_model"] == "qwen/qwen3.7-flash"
+    assert qwen["skill_init"] == "webmall_skills/skills/lite/SKILL.md" and qwen["n_jobs"] == 5
+    assert qwen["cache_dir"] == "skillopt_results/rollout_cache_qwen37_h12"
+    assert (qwen["price_input_per_m"], qwen["price_output_per_m"]) == (0.03, 0.13)
+
+
+def test_blank_seed_exists_and_is_empty():
+    from webmall_skills.paths import resolve
+    p = resolve("webmall_skills/skills/blank/SKILL.md")
+    assert p.exists() and p.read_text() == ""

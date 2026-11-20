@@ -91,3 +91,24 @@ def test_relaunched_dir_records_first_attempt(tmp_path, monkeypatch):
         assert d.name.startswith("2_")
     assert (dirs["Webmall_Checkout_Task1"] / "first_attempt.txt").read_text() == str(
         tmp_path / "1_webmall.Webmall_Checkout_Task1")
+
+
+def test_set_target_model_switches_the_rollout_agent(monkeypatch):
+    from webmall_skills.skillopt_webmall import agent_config
+    monkeypatch.setattr(agent_config, "TARGET_AGENT", agent_config.TARGET_AGENT)  # restored after
+    assert agent_config.target_model() == "z-ai/glm-5.3-flash"
+    agent_config.set_target_model("qwen/qwen3.7-flash")
+    a = runner.build_agent("Skill text", "so1")
+    assert a.chat_model_args.model_name == "qwen/qwen3.7-flash"
+    assert a.flags.max_history_thought_chars == 8000          # H12 flags come with the agent
+    glm = agent_config.TARGET_AGENTS["z-ai/glm-5.3-flash"].chat_model_args
+    qwen = agent_config.TARGET_AGENTS["qwen/qwen3.7-flash"].chat_model_args
+    assert (qwen.temperature, qwen.max_new_tokens, qwen.provider) == (
+        glm.temperature, glm.max_new_tokens, glm.provider)
+
+
+def test_set_target_model_refuses_unknown_models(monkeypatch):
+    from webmall_skills.skillopt_webmall import agent_config
+    monkeypatch.setattr(agent_config, "TARGET_AGENT", agent_config.TARGET_AGENT)
+    with pytest.raises(SystemExit, match="no target agent"):
+        agent_config.set_target_model("openai/gpt-6-luna")

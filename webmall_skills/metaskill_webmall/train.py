@@ -176,6 +176,9 @@ def main() -> None:
         if not path.exists():
             raise SystemExit(f"{key} not found: {getattr(cfg, key)} (resolved to {path})")
     out_root = resolve(args.out_root)
+    from webmall_skills.skillopt_webmall.agent_config import set_target_model
+
+    set_target_model(cfg.model)  # rollouts run the config's model (optimizer uses it too)
     llm = configure_llm(cfg, log_path=out_root / "llm_calls.jsonl")
     rollouts = Rollouts(make_adapter(cfg, out_root=out_root), cfg)
     sys.exit(run_and_stop(cfg, out_root, llm, rollouts))

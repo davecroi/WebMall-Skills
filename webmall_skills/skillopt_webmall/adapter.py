@@ -39,7 +39,7 @@ class WebMallAdapter(EnvAdapter):
                  val_repeats: int = 2, budget_usd: float = 25.0, budget_ledger: str = "",
                  price_input_per_m: float | None = None, price_output_per_m: float | None = None,
                  n_jobs: int = 1, cache_dir: str = "", run_fn=None, outcome_fn=None,
-                 steps_fn=None) -> None:
+                 steps_fn=None, target_model: str | None = None) -> None:
         if price_input_per_m is None or price_output_per_m is None:
             raise ValueError("set env.price_input_per_m and env.price_output_per_m "
                              "(USD per 1M tokens of the target model) in the config")
@@ -54,7 +54,11 @@ class WebMallAdapter(EnvAdapter):
                                             split_seed=split_seed, seed=seed, limit=limit)
         self.blocklist = build_test_blocklist(resolve(split_dir))
         root = results_root()
-        self.cache = RolloutCache(Path(cache_dir) if cache_dir else root / "rollout_cache")
+        if target_model is None and run_fn is None:  # real rollouts: the agent_config model
+            from webmall_skills.skillopt_webmall.agent_config import target_model as _tm
+            target_model = _tm()
+        self.cache = RolloutCache(Path(cache_dir) if cache_dir else root / "rollout_cache",
+                                  model=target_model)
         self.budget = Budget(Path(budget_ledger) if budget_ledger else root / "c3_ledger.json",
                              budget_usd, price_input_per_m, price_output_per_m)
         if run_fn is None:

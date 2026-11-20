@@ -10,6 +10,11 @@ skill = "base"   # None = no-skill baseline; or "skillopt", "metaskill", or a pa
 The skill is inserted into the user message at every step under `## Skill Knowledge`
 (same wrapper as SkillOpt's ALFWorld environment); see `../docs/skill_injection.md`.
 
+## `blank/` — the empty seed
+
+An empty `SKILL.md`: the seed of the blank-seed variants of C3 and C4 (SkillOpt / MetaSkill-Evolve
+start from no skill text; an empty skill is injected as no skill). Not a test condition itself.
+
 ## `base/` — the base skill
 
 The hand-curated starting skill: one evaluated condition and the seed for the

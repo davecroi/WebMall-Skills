@@ -16,7 +16,8 @@ Same as C3 ([`../skillopt_webmall/README.md`](../skillopt_webmall/README.md)):
     # shops running (docker_all/README.md)
 
 Run every command from the repo root as `python -m webmall_skills…`. Settings:
-`configs/c4.yaml`; override any key with `--set key=value`.
+`configs/c4.yaml`; override any key with `--set key=value`. `configs/c4_qwen37.yaml` is the same
+protocol with Qwen3.7-Flash (`--config webmall_skills/metaskill_webmall/configs/c4_qwen37.yaml`).
 
 ## Commands
 

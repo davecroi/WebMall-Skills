@@ -1,0 +1,19 @@
+# C3 (SkillOpt) with Qwen3.7-Flash as optimizer and target: same protocol as the GLM run
+# skillopt_results/glm_lite_h12 (2 epochs x 2 steps, mixed gate, lite seed, n_jobs 5, H11 + H12).
+# Blank-seed variant: --cfg-options env.skill_init=webmall_skills/skills/blank/SKILL.md
+#   env.budget_ledger=skillopt_results/qwen37_blank_ledger.json
+_base_: c3.yaml
+
+model:
+  optimizer: qwen/qwen3.7-flash       # via OpenRouter; temperature not sent (provider default)
+  target: qwen/qwen3.7-flash          # agent_config.TARGET_AGENTS["qwen/qwen3.7-flash"]
+
+env:
+  skill_init: webmall_skills/skills/lite/SKILL.md
+  n_jobs: 5
+  # Own cache: the cache key is the skill text only, so GLM rollouts must not be reused.
+  cache_dir: skillopt_results/rollout_cache_qwen37_h12
+  budget_ledger: skillopt_results/qwen37_lite_ledger.json
+  # OpenRouter list price of qwen/qwen3.7-flash (single provider Alibaba), 2026-11-20
+  price_input_per_m: 0.03
+  price_output_per_m: 0.13

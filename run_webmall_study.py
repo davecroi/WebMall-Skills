@@ -222,6 +222,21 @@ AGENT_GLM_53_FLASH_AX_M = GenericAgentArgs(
     flags=FLAGS_AX_M,
 )
 
+# Second target model (2026-11-20): same settings as GLM-5.3-Flash; single provider (Alibaba),
+# max 65,536 output tokens. Pilot: task_results/2026-11-20_pilot_qwen37
+AGENT_QWEN_37_FLASH_AX_M = GenericAgentArgs(
+    chat_model_args=OpenRouterModelArgs(
+        model_name="qwen/qwen3.7-flash",
+        max_total_tokens=1_000_000,
+        max_input_tokens=1_000_000 - 32_768,
+        max_new_tokens=32_768,
+        temperature=1,
+        provider={"sort": "price"},  # cheapest provider first, fallbacks stay enabled
+        vision_support=True,
+    ),
+    flags=FLAGS_AX_M,
+)
+
 # OpenRouter stealth model (free during the preview); xhigh reasoning needs a larger
 # completion budget, or the answer is cut off after the reasoning
 AGENT_CROUTON_ALPHA_AX_M = GenericAgentArgs(
@@ -260,6 +275,7 @@ load_dotenv(PATH_TO_DOT_ENV_FILE)
 # agent_args = [AGENT_DEEPSEEK_V41_FLASH_AX_M]
 # agent_args = [AGENT_CROUTON_ALPHA_AX_M]
 # agent_args = [AGENT_GEMMA_4_26B_AX_M]
+# agent_args = [AGENT_QWEN_37_FLASH_AX_M]   # second target model
 agent_args = [AGENT_GLM_53_FLASH_AX_M]
 
 # ## select the skill injected into the prompt (see webmall_skills/docs/skill_injection.md)

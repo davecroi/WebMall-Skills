@@ -57,7 +57,11 @@ def main() -> None:
     skillopt_train = register()
     from webmall_skills.skillopt_webmall.budget import BudgetExceeded
 
-    check_paths(skillopt_train.load_config(skillopt_train.parse_args()))
+    cfg = skillopt_train.load_config(skillopt_train.parse_args())
+    check_paths(cfg)
+    from webmall_skills.skillopt_webmall.agent_config import set_target_model
+
+    set_target_model(cfg["target_model"])  # rollouts run the config's model.target
     try:
         skillopt_train.main()
     except BudgetExceeded as e:

@@ -33,3 +33,14 @@ def test_meta_init_has_five_nonempty_policies(tmp_path):
     assert set(meta) == set(META_KEYS) and all(len(t) > 200 for t in meta.values())
     write_meta(meta, tmp_path)
     assert load_meta(tmp_path) == meta
+
+
+def test_qwen_config_differs_from_c4_only_in_model_ledger_cache_and_prices():
+    from webmall_skills.metaskill_webmall.config import C4_CONFIG
+    glm = load_config()
+    qwen = load_config(C4_CONFIG.with_name("c4_qwen37.yaml"))
+    changed = {k for k in glm.__dataclass_fields__ if getattr(glm, k) != getattr(qwen, k)}
+    assert changed == {"model", "budget_ledger", "cache_dir", "price_input_per_m", "price_output_per_m"}
+    assert qwen.model == "qwen/qwen3.7-flash"
+    assert qwen.cache_dir == "skillopt_results/rollout_cache_qwen37_h12"
+    assert (qwen.price_input_per_m, qwen.price_output_per_m) == (0.03, 0.13)
