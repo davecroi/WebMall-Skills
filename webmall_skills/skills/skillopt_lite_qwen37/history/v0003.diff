@@ -1,0 +1,11 @@
+--- v0001.md
++++ v0003.md
+@@ -26,7 +26,7 @@
+ 
+ - An order is placed only when the URL contains `/checkout/order-received`. Stay on checkout until you see that page.
+ - If **Place order** leaves you on `/checkout/`, read the error notice, refill the fields it names, and click again.
+-- **Custom Comboboxes:** Fields like Country, State, Sort Order, or Category typically render as autocomplete inputs or custom widget containers. Click the visible input, type partial text, wait for the suggestion list to render, then click the exact match. Avoid `select_option` or direct `fill` on container elements, as this silently fails or throws DOM errors.
++- **Custom Comboboxes & Nested Inputs:** Fields like Country, State, or ZIP often use complex UI frameworks where the visible bounding box is a wrapper, not the editable field. If `fill()` fails with "Element is not an <input>", do not retry. Instead, click the container once, observe the newly exposed AX tree, locate the actual nested `<input>` tag, and type directly into that specific input. After typing, do not press Enter; manually locate and click the exact autocomplete option listed in the AX tree.
+ - Go to the solution page only after the order-received page has appeared.
+ 
+ ## 5. Picking the right offers

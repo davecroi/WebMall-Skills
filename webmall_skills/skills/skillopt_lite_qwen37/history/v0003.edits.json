@@ -1,0 +1,26 @@
+{
+  "reasoning": "Applied strict priority to failure-driven patches (Group 1). Where Group 2 success edits overlapped with Group 1 failure edits (specifically the Query Shortening Rule), the failure version was retained per deduplication guideline. All other success insights (navigation recovery, multi-hit capture, search-all workflow, submission syntax differentiation) were preserved as they address distinct operational gaps. Metadata (support_count, source_type) carried forward. No edits targeted protected markers. [optimizer-ranked: selected 2/8 edits]",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "## 6. Searching\n- Submit a search by pressing Enter in the search field.\n- A click that reports a timeout often worked anyway because the page was still loading. Check the URL and page before you retry.\n- If a search finds nothing, use a shorter query: brand plus model number, the product-type word, or a common abbreviation or synonym.\n\n**Pagination & Breadth Rule:** For \"cheapest\" or \"all offers\" tasks, you MUST exhaust every page of search results via bottom pagination controls before comparing. If exact queries return zero results, drop modifiers and search core keywords (brand + product type) or expand synonyms. Do not waste cycles iterating long queries across shops; once matches appear, collect prices and advance.",
+      "content": "## 6. Searching\n- Submit a search by pressing Enter in the search field.\n- A click that reports a timeout often worked anyway because the page was still loading. Check the URL and page before you retry.\n\n**Sequential Pagination Rule:** For \"cheapest\" or \"all offers\" tasks, you MUST visit every numbered page of search results sequentially (Page 1 → Page 2 → Next) before comparing or moving to the next shop. Skipping pages misses valid inventory.\n\n**Smart Sorting Strategy:** For any \"cheapest\" task, IMMEDIATELY sort the results by \"Price: Low to High\" upon entering a shop. This prevents wasting steps scanning expensive items. Once sorted, you only need to check subsequent pages if the minimum price displayed on the current page is still higher than your recorded lowest price.\n\n**Query Shortening Rule:** If a search yields zero results, shorten it immediately to `[Brand] [Core Product]`. Do not test more than two variations. If still empty, abandon that shop and move on. Do not reuse complex multi-word queries across stores.\n\n**Post-Action Recovery Protocol:** You will frequently see `TimeoutError: Locator.click` during navigation or button presses. If the observation confirms a NEW URL has loaded, the action succeeded. Do NOT re-click the button or attempt to interact with the old page. Read the NEW AX tree provided in the same response block and act strictly according to those fresh bids.",
+      "support_count": 4,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "**Custom Comboboxes:** Fields like Country, State, Sort Order, or Category typically render as autocomplete inputs or custom widget containers. Click the visible input, type partial text, wait for the suggestion list to render, then click the exact match. Avoid `select_option` or direct `fill` on container elements, as this silently fails or throws DOM errors.",
+      "content": "**Custom Comboboxes & Nested Inputs:** Fields like Country, State, or ZIP often use complex UI frameworks where the visible bounding box is a wrapper, not the editable field. If `fill()` fails with \"Element is not an <input>\", do not retry. Instead, click the container once, observe the newly exposed AX tree, locate the actual nested `<input>` tag, and type directly into that specific input. After typing, do not press Enter; manually locate and click the exact autocomplete option listed in the AX tree.",
+      "support_count": 4,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [4] is the highest priority as it fundamentally overhauls the search loop—the core activity consuming the action budget—by introducing deterministic pagination, smart sorting, and explicit timeout/recovery protocols. This directly addresses the most common systemic failure: wasting cycles on inefficient searches and retry loops. Edit [6] is selected second because it tackles a pervasive DOM interaction failure (custom comboboxes and nested inputs) with a concrete, fallback-oriented protocol. Together, they resolve the two biggest bottlenecks in web shopping tasks: navigation efficiency and form completion stability. Both are highly actionable, generalize across all task types, and prevent silent errors or wasted steps.",
+    "selected_indices": [
+      4,
+      6
+    ]
+  }
+}

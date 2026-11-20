@@ -1,0 +1,26 @@
+{
+  "reasoning": "Applied failure-priority rules strictly. Resolved two overlaps: (1) E2 (Ledger Discipline) and S1 (Sequential Scanning) both address cross-shop context/memory anchoring; kept the failure-driven E2 and dropped S1 per deduplication guideline. (2) E3 (Exhaustion Mandate insertion) and S3 (Cheapest-offer replacement) target the identical cheapest-offer bullet; retained the failure-driven E3 alongside the original bullet and dropped S3. Retained S2 (Routing Check) as it covers a distinct procurement-flow guardrail absent from failure patches. All edits preserve original support counts and source types, and maintain sequential placement relative to the current skill structure. [optimizer-ranked: selected 2/5 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "## 4. Checkout",
+      "content": "\n- **Routing Check:** Execute checkout flows ONLY for tasks explicitly requiring purchase/checkout completion. For comparison/search tasks, skip checkout entirely and navigate straight to `http://localhost:8085/`.",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "replace",
+      "target": "**Post-action Verification:** After every `goto`, `click`, or `fill`, immediately check the returned URL and page state. If a timeout occurs but the new page loads successfully, DO NOT retry—the action completed. Never reload or double-click after a timeout unless the page visibly froze; this wastes steps, resets forms, and loses scroll position.",
+      "content": "**Post-action Verification & Timeout Handling:** After every `goto`, `click`, or `fill`, immediately check the returned URL. If a `TimeoutError` occurs but the URL changes, the action succeeded; DO NOT re-click or reload. Immediately pause, read the ENTIRELY FRESH AX tree provided in the next observation, and locate elements using ONLY the new BIDs. Reusing BIDs from memory or older observations causes silent failures.",
+      "support_count": 2,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [2] addresses a pervasive systemic failure where agents incorrectly execute full checkouts on comparison/search tasks, rapidly exhausting step budgets. Its explicit routing checkpoint and high support score make it the highest priority. Edit [0] fundamentally upgrades the baseline interaction loop by replacing fragile assumptions with explicit timeout-URL validation and strict fresh-BID usage, directly neutralizing two of the most common agent failure modes (infinite retry loops and stale element clicks). Together, they enforce correct task routing and harden core navigation reliability.",
+    "selected_indices": [
+      2,
+      0
+    ]
+  }
+}

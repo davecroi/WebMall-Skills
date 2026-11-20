@@ -41,3 +41,5 @@ Remaining balance of this project's API key (limit minus usage), logged after ev
 | 2026-11-20 14:08:47 CET | 57.9375 | 0.0139 | Qwen3.7-Flash pilot: 5 train tasks, lite skill, H11+H12, n_jobs=5 (qwen/qwen3.7-flash, task_results/2026-11-20_pilot_qwen37) |
 | 2026-11-20 15:20:38 CET | 57.6567 | 0.2808 | Qwen C1 test under H11+H12: no skill on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results) |
 | 2026-11-20 15:49:56 CET | 57.3796 | 0.2771 | Qwen C2 test under H11+H12: lite skill on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results) |
+| 2026-11-20 22:08:54 CET | 55.5065 | 1.8731 | SkillOpt qwen37_lite: Qwen C3 training under H11+H12, lite seed, 2 epochs x 2 steps, mixed gate, n_jobs=5 (qwen/qwen3.7-flash, skillopt_results/qwen37_lite) |
+| 2026-11-20 22:41:06 CET | 55.1938 | 0.3127 | Qwen C3 test under H11+H12: skillopt_lite_qwen37 (qwen37_lite best) on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results) |

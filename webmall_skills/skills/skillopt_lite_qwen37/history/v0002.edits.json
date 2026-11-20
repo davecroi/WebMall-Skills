@@ -1,0 +1,34 @@
+{
+  "reasoning": "Prioritized failure-driven patches per guidelines, preserving their systemic corrections for search exhaustion, premature conclusions, technical specification verification, and DOM interaction. Conflict resolution: The success-driven search button instruction was dropped because the failure-driven full replacement of Section 6 already governs search mechanics. Overlapping cheap-offer insights were deduplicated in favor of the failure-driven 'No Premature Conclusion Rule'. Success-driven insights covering non-overlapping areas (efficient variant cycling via go_back, and color/edition detection) were preserved and integrated. All edits retain their original support_count and source_type. [optimizer-ranked: selected 3/7 edits]",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "# 6. Searching\n- Submit a search by pressing Enter in the search field.\n- A click that reports a timeout often worked anyway because the page was still loading. Check the URL and page before you retry.\n- If a search finds nothing, use a shorter query: brand plus model number, the product-type word, or a common abbreviation or synonym. Titles may give attributes such as colour in another language or as a code, so check listings the query might have missed.\n\n**Pagination & Breadth Rule:** For \"cheapest\" or \"all offers\" tasks, you MUST exhaust every page of search results via bottom pagination controls before comparing. If exact queries return zero results, drop modifiers and search core keywords (brand + product type) or expand synonyms. Do not waste cycles iterating long queries across shops; once matches appear, collect prices and advance.",
+      "content": "# 6. Searching\n- Submit a search by pressing Enter in the search field.\n- **Search Iteration Limit:** Limit search refinement to strictly two iterations per shop. If a short query (brand + product type) yields zero results or clearly irrelevant categories (e.g., CPUs when seeking motherboards), immediately abandon search and navigate via Product Category menu links. Never scroll indefinitely.\n- A click that reports a timeout often worked anyway because the page was still loading. Check the URL and page before you retry.\n- If a search finds nothing, use a shorter query: brand plus model number, the product-type word, or a common abbreviation or synonym. Titles may give attributes such as colour in another language or as a code, so check listings the query might have missed.\n- **Noisy Search Results Handling:** Generic searches often return mixed listings (e.g., laptops, cases, or accessories alongside standalone components). If top results are irrelevant, do not click them. Switch to the dedicated product category menu, or refine the query with technical modifiers (e.g., add \"M.2\", remove generic terms) to isolate relevant products.\n- **Pagination & Breadth Rule:** For \"cheapest\" or \"all offers\" tasks, NEVER finalize an answer while on a results page showing unexamined items. You must exhaust bottom-pagination controls completely, recording the absolute lowest price, before proceeding to the next shop. Do not guess or build URLs; only submit URLs copied from the open tab.",
+      "support_count": 4,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- For cheapest-offer tasks, compare the matching offers from all four shops, then submit every offer at the minimum price (ties to the cent) and nothing else.",
+      "content": "\n\n- **No Premature Conclusion Rule:** Finding one valid offer does not end your search. You must systematically scan remaining pages and visit every remaining shop before stopping. A missing cheaper/better option can only be found by continuing the structured sweep.",
+      "support_count": 4,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "Only record an offer if the detailed specs explicitly match every constraint. Reject units with mismatched generations, extra suffixes, or partial capacities.",
+      "content": "\n\n- **Title Distrust & Absolute Verification:** Marketing blurbs and titles frequently omit exact thresholds or use vague terms like \"high performance\". Always locate the \"Specifications\" or \"Tech Specs\" table on the product page. If the required numeric value is absent or unreadable, reject the item. Never guess capabilities based on brand reputation or model names.",
+      "support_count": 4,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit 0 provides the highest systematic impact by overhauling the search phase with strict iteration limits, noise-handling fallbacks, and mandatory bottom-pagination exhaustion, directly eliminating the most common causes of wasted actions and incomplete price tracking. Edit 2 addresses a critical secondary failure pattern—the premature conclusion of searches—by enforcing a structured multi-shop sweep before stopping, complementing Edit 0’s pagination focus. Edit 3 strengthens the final verification stage with an explicit 'Title Distrust' mandate and a clear rejection criterion for unreadable/missing specs, preventing high-cost submission errors. Together, they create a robust, non-overlapping workflow covering discovery, comparison, and validation.",
+    "selected_indices": [
+      0,
+      2,
+      3
+    ]
+  }
+}
