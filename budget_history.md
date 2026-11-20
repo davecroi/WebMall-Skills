@@ -39,3 +39,5 @@ Remaining balance of this project's API key (limit minus usage), logged after ev
 | 2026-11-20 03:12:32 CET | 57.9551 | 0.6316 | C3 test under H11+H12: skillopt_lite (glm_lite_h12 best v0003) on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results) |
 | 2026-11-20 13:31:18 CET | 57.9514 | 0.0037 | OpenRouter /api/v1/models + /endpoints lookup for second-model choice (no inference) |
 | 2026-11-20 14:08:47 CET | 57.9375 | 0.0139 | Qwen3.7-Flash pilot: 5 train tasks, lite skill, H11+H12, n_jobs=5 (qwen/qwen3.7-flash, task_results/2026-11-20_pilot_qwen37) |
+| 2026-11-20 15:20:38 CET | 57.6567 | 0.2808 | Qwen C1 test under H11+H12: no skill on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results) |
+| 2026-11-20 15:49:56 CET | 57.3796 | 0.2771 | Qwen C2 test under H11+H12: lite skill on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results) |
