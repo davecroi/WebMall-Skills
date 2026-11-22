@@ -45,3 +45,19 @@ Remaining balance of this project's API key (limit minus usage), logged after ev
 | 2026-11-20 22:41:06 CET | 55.1938 | 0.3127 | Qwen C3 test under H11+H12: skillopt_lite_qwen37 (qwen37_lite best) on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results) |
 | 2026-11-21 04:08:03 CET | 52.5389 | 2.6549 | MetaSkill-Evolve c4_qwen37: Qwen C4 training under H11+H12, lite seed, 5 iterations, k_max 2, H 2, n_jobs=5 (qwen/qwen3.7-flash, skillopt_results/c4_qwen37) |
 | 2026-11-21 04:45:40 CET | 52.1976 | 0.3413 | Qwen C4 test under H11+H12: metaskill_qwen37 (c4_qwen37 best) on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results) |
+| 2026-11-21 12:43:21 CET | 51.3766 | 0.8210 | GLM C1 test repeat (round 2 3 of 3) under H11+H12: none on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 13:54:16 CET | 50.7636 | 0.6130 | GLM C2 test repeat (round 2 3 of 3) under H11+H12: lite on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 15:03:14 CET | 50.0556 | 0.7080 | GLM C3 test repeat (round 2 3 of 3) under H11+H12: skillopt_lite on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 16:12:24 CET | 49.3367 | 0.7189 | GLM C4 test repeat (round 2 3 of 3) under H11+H12: metaskill on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 16:43:57 CET | 49.0635 | 0.2732 | Qwen C1 test repeat (round 2 3 of 3) under H11+H12: none on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 17:21:55 CET | 48.7322 | 0.3313 | Qwen C2 test repeat (round 2 3 of 3) under H11+H12: lite on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 17:56:44 CET | 48.4200 | 0.3122 | Qwen C3 test repeat (round 2 3 of 3) under H11+H12: skillopt_lite_qwen37 on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 18:39:00 CET | 48.0663 | 0.3537 | Qwen C4 test repeat (round 2 3 of 3) under H11+H12: metaskill_qwen37 on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 19:39:51 CET | 47.2270 | 0.8393 | GLM C1 test repeat (round 3 of 3) under H11+H12: none on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 20:42:00 CET | 46.5479 | 0.6791 | GLM C2 test repeat (round 3 of 3) under H11+H12: lite on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 22:03:56 CET | 45.7399 | 0.8080 | GLM C3 test repeat (round 3 of 3) under H11+H12: skillopt_lite on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 22:57:34 CET | 45.1378 | 0.6021 | GLM C4 test repeat (round 3 of 3) under H11+H12: metaskill on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-21 23:28:38 CET | 44.8775 | 0.2603 | Qwen C1 test repeat (round 3 of 3) under H11+H12: none on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-22 00:03:02 CET | 44.5947 | 0.2828 | Qwen C2 test repeat (round 3 of 3) under H11+H12: lite on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-22 00:37:02 CET | 44.2848 | 0.3099 | Qwen C3 test repeat (round 3 of 3) under H11+H12: skillopt_lite_qwen37 on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results/2026-11-21_test_repeats) |
+| 2026-11-22 01:13:51 CET | 43.9564 | 0.3284 | Qwen C4 test repeat (round 3 of 3) under H11+H12: metaskill_qwen37 on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results/2026-11-21_test_repeats) |
