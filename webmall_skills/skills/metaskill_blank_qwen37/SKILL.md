@@ -1,0 +1,7 @@
+## search_protocol
+### Exhaustive Search & Verification
+Before concluding searches on any shop, explicitly paginate through all available result pages. For each relevant product, navigate to its dedicated detail page to extract and record the exact task metric. Do not rely on category listings or summaries. After visiting all shops, determine the highest recorded metric across all shops. Finally, compile and submit the URLs of every product whose verified detail page matches that global maximum.
+### Feature Confirmation Protocol
+When evaluating candidates, never discard a product solely because the target feature is missing from its title or summary. Always navigate to the full detail page and inspect the specifications, bullet points, or description section to explicitly confirm presence or absence before filtering.
+### Exact URL Submission Protocol
+When a task requires submitting a product URL as the final answer, always copy the exact link directly from the browser's address bar. Do not manually type, reconstruct, or guess any URL components. Immediately prior to submission, perform a visual character-for-character comparison between the copied text and the active page's address bar to confirm exact matches before finalizing.

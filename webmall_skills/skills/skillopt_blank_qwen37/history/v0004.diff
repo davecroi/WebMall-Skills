@@ -1,0 +1,34 @@
+--- v0003.md
++++ v0004.md
+@@ -1,7 +1,7 @@
+ 
+ 
+ ## Search & Navigation Guidelines
+-- **Handle Form Race Conditions Gracefully**: Filling a search box often triggers auto-submit via JavaScript. A subsequent `click()` on the search button may throw `TimeoutError` while waiting for navigation, even though the search already executed. Verify success by inspecting the updated `url` or accessibility tree instead of treating the timeout as a failure.
++- **Handle Form Race Conditions Gracefully**: Filling a search box often triggers auto-submit via JavaScript. A subsequent `click()` on the search button will almost always throw `TimeoutError`. **This is expected behavior and indicates success.** Do NOT retry the click or insert delays. Immediately use the new `url` and the freshly rendered AXTree provided in the `observation` block to continue your workflow.
+ - **Ignore Transient "No Results" Messages**: Placeholder texts like "No products were found" frequently appear during AJAX filtering or empty default states. Do not abandon the site immediately. Scroll through paginated results, apply sidebar filters, or navigate to relevant category pages before concluding the item is unavailable.
+ - **Broaden Search Queries**: Product titles rarely contain exact technical phrases or marketing fluff (e.g., "display GIFs", full RAM kit strings). Extract core entities (brand, form factor, key spec) and use concise keywords (e.g., `ASUS AIO LCD`, `DDR4 3000MHz`). Always pair site search with direct category navigation (e.g., `Memory`, `Cooling`, `Motherboards`).
+ - **Global Comparison Before Commitment**: For tasks involving multiple items, build a cross-store price and availability matrix before adding anything to the cart. Explicitly check if combining items in a single shop yields a better deal or simplifies checkout.
+@@ -39,14 +39,15 @@
+ 
+ Alternatively, if you can find the option element directly in the expanded AXTree, simply `click()` it by its bid.
+ 
+-### Safe Pagination Navigation
+-When browsing multi-page search results, never reuse element bids from a previous page observation. Bids are regenerated on every page load, so old references become stale immediately.
++### Safe Pagination & Navigation State Reset
++When browsing multi-page results or navigating categories, **never reuse element bids** from a previous observation. Every page load (triggered by click, fill, or `goto`) regenerates the DOM and invalidates old references.
+ 
+-**Correct approach:**
+-1. Before each click action on a pagination link, wait for the new AXTree from the observation.
+-2. Locate the "Next", "Page N", or arrow links (→, ←) fresh in the latest AXTree.
+-3. Click using the NEW bid shown in the current observation.
+-4. If clicking causes a timeout, consider using `goto(url)` with the known pagination URL pattern as a fallback.
++**Strict Post-Navigation Protocol:**
++1. Upon receiving a new observation (even if a `TimeoutError` occurred on the trigger action), immediately halt and re-parse the **entire new AXTree**.
++2. Identify fresh bids for your next target (pagination, filters, products) within this updated tree.
++3. Avoid excessive `go_back()` loops, which fragment working memory. Prefer clicking forward pagination or reconstructing direct URLs when patterns are clear.
++4. **Search/Pagination Abort Limit:** If paginating yields zero relevant hits or highly generic listings after 2 pages, stop immediately. Pivot to sidebar category filters or narrow your query instead of blind-scrolling.
++5. Always verify the current page index/heading in the new observation before executing further clicks.
+ 
+ Common pagination URL patterns:
+ - `?paged=2`, `/page/2/`, `&page=2`

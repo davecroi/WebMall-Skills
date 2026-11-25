@@ -1,0 +1,11 @@
+--- n0003.md
++++ n0005.md
+@@ -7,4 +7,8 @@
+ 1. Re-search using shorter, generic keywords (omit specific specs like capacity, speed, or model numbers).
+ 2. If the generic search still returns zero results, identify the most likely product category from the site's navigation menu or dropdown list and browse that category directly.
+ Proceed to the next shop only after exhausting these alternatives.
+-Rationale: Addresses the diagnosed failure where the agent abandons a shop upon receiving an empty result set. By enforcing a mandatory broadening of search terms and a fallback to manual category browsing, the rule ensures the agent explores structural workarounds for naming mismatches rather than prematurely concluding no match exists.+Rationale: Addresses the diagnosed failure where the agent abandons a shop upon receiving an empty result set. By enforcing a mandatory broadening of search terms and a fallback to manual category browsing, the rule ensures the agent explores structural workarounds for naming mismatches rather than prematurely concluding no match exists.
++
++### Checkout Product URL Submission
++When a task instructs adding a specific product to a cart and checking out, extract the exact URL of that product's detail page immediately before finishing. Submit this URL as the final answer. Reserve 'Done' submissions only for tasks that explicitly ask for a confirmation status or non-URL summary.
++Rationale: Overrides the default instruction to submit 'Done' for procedural checkout tasks. By mandating URL capture upon order completion, it prevents incorrect formatting failures while providing a clear generalizable rule for distinguishing checkout tasks from pure search/comparison tasks.
