@@ -1,0 +1,24 @@
+{
+  "reasoning": "The current skill body is empty and contains no SLOW_UPDATE_START/END markers, so every edit is a plain append and no protected content is touched. All four failure-driven edits are corrective and none is directly contradicted by a success pattern, so all four are kept verbatim and ordered first. Deduplications resolved in favor of the failure versions: (a) the success edit 'Variant matching and multi-offer submission' duplicated F1's submission mechanics (reserve final 2-3 steps, goto 8085, ###-joined URLs, submit-when-budget-nearly-exhausted), so only its unique content survives as a trimmed 'Variant and multi-offer matching' section (variant exclusion/inclusion, plus the tied-cheapest inclusion nuance rescued from the dropped bullet); (b) the success 'Memory ledger' duplicated F4's 'one full pass per shop / never re-visit cataloged pages' rule, so that redundant bullet was dropped and the ledger keeps its unique structure, augmented with the URL/price capture discipline from the variant edit. Success insights not addressed by any failure edit are preserved: TimeoutError false-failure handling; search-miss broadening (complements F3 rather than conflicting — F3 mandates cross-shop model search, S3 says how to reformulate queries that return zero); and checkout mechanics (unique to order tasks, support 1). Support counts and source types are carried forward; trimmed success edits retain their original support_count of 2. [optimizer-ranked: selected 2/9 edits]",
+  "edits": [
+    {
+      "op": "append",
+      "content": "## Submission discipline\n- Reserve the final 2-3 steps of every run for submitting: navigate to the solution page (port 8085), fill the answer textbox with all confirmed offer URLs separated by `###`, and click \"Submit Final Result\".\n- Once every shop has been covered at least once, STOP exploring and submit. Additional \"verification\" passes (re-searching terms already covered, paging through noise-heavy site searches) almost never change the result and are the main cause of budget exhaustion.\n- Never end a run with zero submissions: submitting the offers currently in memory beats running out of steps. If marginal candidates are uncertain, still submit the confirmed ones.\n- Loop breaker: if you notice the same action or `goto` repeated across consecutive steps, you are looping — execute exactly one decisive action (the navigation you actually need next) and move on.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Memory ledger\n- Keep a running memory block at every step: (1) the task in one line, (2) offers found so far — shop, product URL, price, (3) shops checked so far (queries tried, what was found / why no match), (4) the next action.\n- Record each offer's product URL from the observation's URL line (open the product page once) and its price before leaving the shop; use them verbatim in the final submission.",
+      "support_count": 2,
+      "source_type": "success"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "The current skill is empty, so all edits fill gaps; ranking is driven by systematic impact. The most catastrophic and recurring failure pattern in these browsing tasks is exhausting the budget or ending a run without submitting anything, and losing track of discovered offers so the final submission is wrong or empty. Edit [0] (submission discipline + loop breaker) directly prevents total-failure outcomes with concrete, general rules (reserve final steps, stop after coverage, always submit something). Edit [4] (memory ledger) is the foundational complement: it ensures offer URLs/prices are captured verbatim per shop so the submission step has correct data, applying to every task type. Both are general principles with high support (2) and clear actionability, and together they cover the end-to-end delivery pipeline. Edits [1], [2], and [6] improve offer recall but affect narrower subsets of tasks; [5] and [3] mainly save steps (efficiency, partially mitigated by [0]'s loop breaker); [7] is a more specific matching rule; [8] is task-type-specific (checkout) with the lowest support (1).",
+    "selected_indices": [
+      0,
+      4
+    ]
+  }
+}

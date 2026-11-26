@@ -1,0 +1,5 @@
+## Evidence integrity
+
+(a) Commit only to confirmed offers. An offer may be selected as the cheapest candidate or targeted for add-to-cart/checkout only after its product page has actually been opened in this run and its URL read from the environment-reported URL. An offer whose URL has never been confirmed stays in the notes as unverified and must never be acted on, even if it appears cheapest.
+
+(b) Bounded fallback. If a recorded cheapest offer cannot be reopened (404, empty results, or repeated search failures), spend at most two further steps attempting to recover it; if it is still unconfirmed, immediately switch to the best remaining offer whose product page URL is confirmed, add that offer to the cart, and complete checkout there. Never spend more steps fighting an unverifiable offer than finishing the task on a verified one.

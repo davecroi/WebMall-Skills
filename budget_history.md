@@ -65,3 +65,7 @@ Remaining balance of this project's API key (limit minus usage), logged after ev
 | 2026-11-24 21:08:00 CET | 41.9364 | 0.2977 | Qwen C3 blank-seed test under H11+H12: skillopt_blank_qwen37 (qwen37_blank best) on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results) |
 | 2026-11-25 02:51:48 CET | 39.0921 | 2.8443 | MetaSkill-Evolve c4_qwen37_blank: Qwen C4 blank-seed training under H11+H12 (c4_qwen37.yaml, skill_init blank, qwen/qwen3.7-flash, skillopt_results/c4_qwen37_blank) |
 | 2026-11-25 03:30:14 CET | 38.7619 | 0.3302 | Qwen C4 blank-seed test under H11+H12: metaskill_blank_qwen37 (c4_qwen37_blank best) on webmall_skills_test, 33 tasks (qwen/qwen3.7-flash, task_results) |
+| 2026-11-26 04:39:26 CET | 35.3614 | 3.4005 | SkillOpt glm_blank_h12: GLM C3 blank-seed training under H11+H12 (c3.yaml + n_jobs 5, cache rollout_cache_h12, skill_init blank, z-ai/glm-5.3-flash, skillopt_results/glm_blank_h12) |
+| 2026-11-26 05:30:00 CET | 34.8306 | 0.5308 | GLM C3 blank-seed test under H11+H12: skillopt_blank (glm_blank_h12 best) on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results) |
+| 2026-11-26 16:59:59 CET | 27.8091 | 7.0215 | MetaSkill-Evolve c4_blank: GLM C4 blank-seed training under H11+H12 (c4.yaml, skill_init blank, z-ai/glm-5.3-flash, skillopt_results/c4_blank) |
+| 2026-11-26 18:08:39 CET | 27.0151 | 0.7940 | GLM C4 blank-seed test under H11+H12: metaskill_blank (c4_blank best) on webmall_skills_test, 33 tasks (z-ai/glm-5.3-flash, task_results) |
