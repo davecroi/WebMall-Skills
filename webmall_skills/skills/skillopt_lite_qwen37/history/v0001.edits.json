@@ -1,0 +1,41 @@
+{
+  "reasoning": "Applied strict failure-first priority. All 4 failure-driven edits were preserved as they address critical corrective gaps (combobox handling, post-action verification, pagination exhaustion, spec validation). Two high-value success edits were incorporated: immediate URL capture during checkout redirects (addresses a specific UI flow gap) and submission formatting rules for checkout tasks and multi-URL outputs (distinct operational guidance). One success edit regarding page-state verification after navigation was omitted due to direct overlap with the higher-priority, higher-support failure-based 'Post-action Verification' rule, fulfilling the deduplication guideline. Targets map precisely to existing skill sections to maintain structural coherence. [optimizer-ranked: selected 4/6 edits]",
+  "edits": [
+    {
+      "op": "append",
+      "target": "Titles may give attributes such as colour in another language or as a code, so check listings the query might have missed.",
+      "content": "\n\n**Pagination & Breadth Rule:** For \"cheapest\" or \"all offers\" tasks, you MUST exhaust every page of search results via bottom pagination controls before comparing. If exact queries return zero results, drop modifiers and search core keywords (brand + product type) or expand synonyms. Do not waste cycles iterating long queries across shops; once matches appear, collect prices and advance.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "# 8. Product Specification Verification\n- Never rely solely on titles or snippet prices to verify numeric or functional requirements (capacity, speed, wattage, generation, suffixes).\n- Open every candidate product page and locate the technical specifications table.\n- Only record an offer if the detailed specs explicitly match every constraint. Reject units with mismatched generations, extra suffixes, or partial capacities.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- Country / Region and State / County are search boxes, not text fields: click the box, type in its search field, then pick the option.",
+      "content": "- **Custom Comboboxes:** Fields like Country, State, Sort Order, or Category typically render as autocomplete inputs or custom widget containers. Click the visible input, type partial text, wait for the suggestion list to render, then click the exact match. Avoid `select_option` or direct `fill` on container elements, as this silently fails or throws DOM errors.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "Long notes slow down every later step and get cut off.",
+      "content": "\n\n**Post-action Verification:** After every `goto`, `click`, or `fill`, immediately check the returned URL and page state. If a timeout occurs but the new page loads successfully, DO NOT retry—the action completed. Never reload or double-click after a timeout unless the page visibly froze; this wastes steps, resets forms, and loses scroll position.",
+      "support_count": 2,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "[4] addresses a critical search workflow gap by mandating full pagination, which systematically prevents missing required offers in cheapest/all-task scenarios. [5] strengthens validation by enforcing specification table checks, reducing incorrect model/capacity matches across diverse requests. [2] replaces vague checkout guidance with precise handling of custom comboboxes, fixing a pervasive automation failure pattern. [0] establishes a robust post-action verification protocol that prevents wasted steps and state loss from false timeouts. [1] is largely redundant with existing Section 2, and [3] focuses on output formatting rather than core execution success, making it lower priority under the given criteria.",
+    "selected_indices": [
+      4,
+      5,
+      2,
+      0
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+--- n0003.md
++++ n0006.md
+@@ -7,4 +7,8 @@
+ 1. Re-search using shorter, generic keywords (omit specific specs like capacity, speed, or model numbers).
+ 2. If the generic search still returns zero results, identify the most likely product category from the site's navigation menu or dropdown list and browse that category directly.
+ Proceed to the next shop only after exhausting these alternatives.
+-Rationale: Addresses the diagnosed failure where the agent abandons a shop upon receiving an empty result set. By enforcing a mandatory broadening of search terms and a fallback to manual category browsing, the rule ensures the agent explores structural workarounds for naming mismatches rather than prematurely concluding no match exists.+Rationale: Addresses the diagnosed failure where the agent abandons a shop upon receiving an empty result set. By enforcing a mandatory broadening of search terms and a fallback to manual category browsing, the rule ensures the agent explores structural workarounds for naming mismatches rather than prematurely concluding no match exists.
++
++### Result Fallback Check
++Before navigating to the submission page, determine if the preceding actions involved interacting with a product page. If so, extract and submit the current product URL. Strictly reserve 'Done' submissions for tasks that explicitly request a confirmation statement or non-URL summary, overriding any default behavioral tendencies to use 'Done' after task completion.
++Rationale: The failure stemmed from the model incorrectly applying a generic 'complete = Done' heuristic to a product-targeted checkout task. By inserting a mandatory pre-submission verification step that checks for product interaction, the rule forces the extraction of the correct URL and neutralizes the incorrect default fallback across all similar interactive tasks.

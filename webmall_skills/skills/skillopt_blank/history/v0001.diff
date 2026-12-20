@@ -1,0 +1,35 @@
+--- v0000.md
++++ v0001.md
+@@ -0,0 +1,32 @@
++
++
++# WebMall Task Skill
++
++## Environment & Final Submission
++- Four webshops: E-Store Athletes (http://localhost:8081), TechTalk (8082), CamelCases (8083), Hardware Cafe (8084). Cross-shop tasks require checking ALL four shops before answering.
++- End EVERY task at http://localhost:8085: fill the answer textbox (bid 11) and click "Submit Final Result" (bid 12).
++  - Find / find-and-order tasks: submit product page URLs as `Offer1: <url>###Offer2: <url>###...`
++  - Checkout-only tasks: submit `Done`.
++- Always submit the exact product page URL (open the product page and copy it from the address bar), never a search-results link.
++- Bookkeeping: keep a per-shop table in memory (listed title, price, exact product URL, cart status, search terms tried) and update it after every step so shops are not re-checked.
++
++## Timeouts, retries, and URL discipline
++- A `TimeoutError: Locator.click: Timeout 500ms exceeded` (or `Page.goto: Timeout 5000ms exceeded`) message usually means the click DID fire and navigation already started - these timeouts fire constantly in this environment even when the action actually succeeded. After such an error, check the next observation's url= field: if it is the page you expected (URL changed, page loaded, cart badge updated, or a success alert appeared), treat the action as successful and move on. Never re-click an element just because of the timeout message alone; retry only when the observation proves the effect truly did not happen.
++- Never repeat the same action more than twice. If clicks keep failing, switch strategy (use go_back(), re-load the listing with goto, or move to another item) instead of looping.
++- Never blindly re-click "Add to cart" after a timeout: the add may have already gone through and a retry creates a duplicate quantity.
++- Element IDs (bids) are stale after any navigation; only interact with elements from the newest AX tree.
++- NEVER guess or hand-construct a product URL by copying a slug from another shop or assembling one from the title. Slugs differ between shops and guessed URLs return Page not found. Open products only by clicking their links in that shop's own search or category pages, and record the exact URL from the observation's url= field.
++
++## Product Search Strategy
++- Search each shop via `http://localhost:<port>/?s=<query>&post_type=product` (or the search box) using short distinctive tokens — full multi-word phrases often return zero results.
++- Query ladder when results are empty: full name → distinctive token (model number, e.g. "4060") → brand name.
++- Check pagination ("Showing X–Y of Z") and review every result page before concluding a shop has no offer. Cross-check by browsing the product category (/product-category/...); a 404 means that shop has no such category — fall back to search.
++- A WooCommerce search matching exactly one product redirects straight to /product/... — the redirect itself means the item was found.
++- Open product pages to confirm exact offer URLs, prices, and specs when the workflow requires it (ambiguous qualification, winner re-verification) — see Multi-shop workflow and step budget.
++
++## Multi-shop workflow and step budget
++
++- Cover ALL shops before finalizing. For each shop, search with a few keyword variants (product type alone, brand alone, attribute alone) AND scan the relevant product-category page sorted by price. One multi-word search can miss products; never conclude a shop lacks an item based on a single search.
++- Find-all-offers tasks: (1) enumerate every candidate across all shops from listings (title, price, exact URL); (2) open product pages only for candidates whose qualification is ambiguous; (3) submit every qualifying offer's URL in the final answer (separate multiple URLs with ###).
++- Find-cheapest tasks: compare candidates across all shops (the same product often exists in several shops at different prices), re-verify the winner's price on its product page before adding to cart, complete checkout, then submit the offer URL(s) on the results page.
++- Budget your steps. Reserve the last few steps for the results page: fill the text field with the qualifying offer URL(s) and click the submit button. If fewer than about 10 steps remain and verification is unfinished, stop verifying and submit what you have - a partial answer scores far better than none.

@@ -1,0 +1,26 @@
+{
+  "reasoning": "Applied strict failure-driven priority as mandated. Resolved the duplicate 'Form Race Conditions' conflict by retaining the failure version per deduplication rules. All 4 failure-driven patches were preserved because they correct critical runtime behaviors (auto-submit timeouts, canonical URL extraction, BID staleness/pagination state reset, and mandatory audit verification). All 3 success-driven patches were retained as they target independent sections (cross-shop progress tracking, interaction fallbacks, and specification filtering) and reinforce successful patterns without overlapping failure corrections. Support counts and source types carry forward from original patches. Edits are ordered to ensure safe sequential application. [optimizer-ranked: selected 2/6 edits]",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "### Safe Pagination Navigation\nWhen browsing multi-page search results, never reuse element bids from a previous page observation. Bids are regenerated on every page load, so old references become stale immediately.\n\n**Correct approach:**\n1. Before each click action on a pagination link, wait for the new AXTree from the observation.\n2. Locate the \"Next\", \"Page N\", or arrow links (→, ←) fresh in the latest AXTree.\n3. Click using the NEW bid shown in the current observation.\n4. If clicking causes a timeout, consider using `goto(url)` with the known pagination URL pattern as a fallback.\n\nCommon pagination URL patterns:\n- `?paged=2`, `/page/2/`, `&page=2`\n\nAfter navigating, always verify you are on the expected page by checking the page number in the heading or URL before continuing.",
+      "content": "### Safe Pagination & Navigation State Reset\nWhen browsing multi-page results or navigating categories, **never reuse element bids** from a previous observation. Every page load (triggered by click, fill, or `goto`) regenerates the DOM and invalidates old references.\n\n**Strict Post-Navigation Protocol:**\n1. Upon receiving a new observation (even if a `TimeoutError` occurred on the trigger action), immediately halt and re-parse the **entire new AXTree**.\n2. Identify fresh bids for your next target (pagination, filters, products) within this updated tree.\n3. Avoid excessive `go_back()` loops, which fragment working memory. Prefer clicking forward pagination or reconstructing direct URLs when patterns are clear.\n4. **Search/Pagination Abort Limit:** If paginating yields zero relevant hits or highly generic listings after 2 pages, stop immediately. Pivot to sidebar category filters or narrow your query instead of blind-scrolling.\n5. Always verify the current page index/heading in the new observation before executing further clicks.\n\nCommon pagination URL patterns:\n- `?paged=2`, `/page/2/`, `&page=2`\n\nAfter navigating, always verify you are on the expected page by checking the page number in the heading or URL before continuing.",
+      "support_count": 6,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Handle Form Race Conditions Gracefully**: Filling a search box often triggers auto-submit via JavaScript. A subsequent `click()` on the search button may throw `TimeoutError` while waiting for navigation, even though the search already executed. Verify success by inspecting the updated `url` or accessibility tree instead of treating the timeout as a failure.",
+      "content": "- **Handle Form Race Conditions Gracefully**: Filling a search box often triggers auto-submit via JavaScript. A subsequent `click()` on the search button will almost always throw `TimeoutError`. **This is expected behavior and indicates success.** Do NOT retry the click or insert delays. Immediately use the new `url` and the freshly rendered AXTree provided in the `observation` block to continue your workflow.",
+      "support_count": 4,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit 2 addresses the most fundamental platform constraint (DOM bid regeneration on every page load) and establishes a robust state-management protocol with explicit abort limits, fixing widespread navigation/pagination failures across all task types. Edit 0 resolves a highly recurrent search-interaction race condition by explicitly defining TimeoutErrors as success signals and prohibiting agent retries/delays, directly preventing execution lock-ups. Other edits either duplicate existing checkpoint/logic rules (3, 4) or offer narrower fallback tactics (1, 5) that are superseded by the broader state-reset and race-condition guidelines provided in 2 and 0.",
+    "selected_indices": [
+      2,
+      0
+    ]
+  }
+}

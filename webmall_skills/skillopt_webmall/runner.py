@@ -12,7 +12,7 @@ from pathlib import Path
 
 from agentlab.experiments.launch_exp import run_experiments
 from webmall_skills.injection import with_skill
-from webmall_skills.skillopt_webmall.agent_config import TARGET_AGENT
+from webmall_skills.skillopt_webmall import agent_config
 from webmall_skills.skillopt_webmall.tasks import gym_task_name
 from webmall_overrides.configs import WEBMALL_BENCHMARKS
 from webmall_overrides.env_args import EnvArgsWebMall
@@ -22,11 +22,12 @@ MAX_STEPS = 50
 
 
 def build_agent(skill_text: str | None, skill_name: str):
+    target = agent_config.TARGET_AGENT  # looked up per call: set_target_model() may switch it
     if skill_text:
         agent = copy.deepcopy(
-            with_skill(TARGET_AGENT, skill_text=skill_text, skill_name=skill_name))
+            with_skill(target, skill_text=skill_text, skill_name=skill_name))
     else:
-        agent = copy.deepcopy(TARGET_AGENT)
+        agent = copy.deepcopy(target)
     agent.set_benchmark(WEBMALL_BENCHMARKS["webmall_v1.0"](), False)
     return agent
 

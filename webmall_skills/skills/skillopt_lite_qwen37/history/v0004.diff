@@ -1,0 +1,20 @@
+--- v0001.md
++++ v0004.md
+@@ -9,7 +9,7 @@
+ - By about action 30, stop searching: finish any checkout, then submit the offers in your ledger.
+ - Keep `<think>` to a few sentences and `<memory>` to the ledger plus your next step. Long notes slow down every later step and get cut off.
+ 
+-**Post-action Verification:** After every `goto`, `click`, or `fill`, immediately check the returned URL and page state. If a timeout occurs but the new page loads successfully, DO NOT retry—the action completed. Never reload or double-click after a timeout unless the page visibly froze; this wastes steps, resets forms, and loses scroll position.
++**Post-action Verification & Timeout Handling:** After every `goto`, `click`, or `fill`, immediately check the returned URL. If a `TimeoutError` occurs but the URL changes, the action succeeded; DO NOT re-click or reload. Immediately pause, read the ENTIRELY FRESH AX tree provided in the next observation, and locate elements using ONLY the new BIDs. Reusing BIDs from memory or older observations causes silent failures.
+ 
+ ## 2. Only submit URLs you have opened
+ 
+@@ -23,6 +23,8 @@
+ - A successful submission ends the task. If you still see the form with your text in it, the result was not submitted, so click the button. Never claim a confirmation that is not on the page.
+ 
+ ## 4. Checkout
++
++- **Routing Check:** Execute checkout flows ONLY for tasks explicitly requiring purchase/checkout completion. For comparison/search tasks, skip checkout entirely and navigate straight to `http://localhost:8085/`.
+ 
+ - An order is placed only when the URL contains `/checkout/order-received`. Stay on checkout until you see that page.
+ - If **Place order** leaves you on `/checkout/`, read the error notice, refill the fields it names, and click again.

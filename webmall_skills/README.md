@@ -20,6 +20,8 @@ webmall_skills/
   contamination.py               # shared leakage blocklist (base-skill construction and SkillOpt guard)
   docs/
     skill_injection.md           # how and where the skill enters the prompt, and why
+    harness_changes.md           # every change to AgentLab/BrowserGym and why
+    c4_metaskill_evolve.md       # C4 (MetaSkill-Evolve) setup, deviations from the paper, thesis justification
   tests/                         # core tests: injection, paths, contamination
   split/                         # shared train/val/test split
     README.md                    # how the split was drawn, v1 -> v2, file format, guarantees
@@ -32,6 +34,7 @@ webmall_skills/
     base/SKILL.md                # the hand-built base skill
     base/construction/           # provenance of the base skill (incl. evidence/)
     skillopt/                    # C3 skill: SKILL.md, README.md, SUMMARY.md, HISTORY.md, history/, run/
+    metaskill/                   # C4 skill (created by the export after the run): SKILL.md, HISTORY.md, history/, meta/, run/
   skill_construction/            # base-skill construction mechanism (replaceable)
     README.md, build_sources.py, explore_shops.py, draft_skill.py, tests/
   skillopt_webmall/              # SkillOpt C3 integration
@@ -41,6 +44,12 @@ webmall_skills/
     tasks.py adapter.py dataloader.py runner.py agent_config.py scoring.py trajectory.py
     leakage.py cache.py budget.py summary.py report.py
     probe.py export_lineage.py test_eval.py
+    tests/
+  metaskill_webmall/             # MetaSkill-Evolve C4 reimplementation
+    README.md
+    configs/c4.yaml, meta_init/  # settings and the initial five-file meta-skill
+    train.py graph.py config.py agents.py fast_loop.py slow_loop.py rollouts.py
+    export_lineage.py
     tests/
   results/                       # measurements (not injectable)
     README.md                    # what each run is, headline numbers, what is not included
@@ -59,7 +68,8 @@ run_webmall_study.py / run_single_task.py  ->  injection, split.benchmarks
 Documentation per part: [`docs/skill_injection.md`](docs/skill_injection.md),
 [`skills/README.md`](skills/README.md), [`skill_construction/README.md`](skill_construction/README.md),
 [`split/README.md`](split/README.md), [`skillopt_webmall/README.md`](skillopt_webmall/README.md)
-(design: [`DESIGN.md`](skillopt_webmall/DESIGN.md)), [`results/README.md`](results/README.md).
+(design: [`DESIGN.md`](skillopt_webmall/DESIGN.md)), [`results/README.md`](results/README.md),
+C4 setup: [`docs/c4_metaskill_evolve.md`](docs/c4_metaskill_evolve.md).
 
 All config and package paths are derived from `paths.py` and resolve against the repository
 root from any working directory. CLI arguments you pass (`RUN_DIR`, `--out`, `--ledger`,
@@ -121,6 +131,18 @@ fast loop (condition C3, `deepseek/deepseek-v4.1-flash` (via OpenRouter) as opti
 5. raw outputs in `skillopt_results/`, committed summaries in `webmall_skills/results/skillopt/`
 
 Commands, outputs and how to add a condition: [`skillopt_webmall/README.md`](skillopt_webmall/README.md).
+
+## MetaSkill-Evolve (C4)
+
+`webmall_skills/metaskill_webmall/` is a reimplementation of MetaSkill-Evolve (arXiv:2607.05297):
+a fast loop that evolves the task skill as a graph of nodes, and a slow loop that rewrites
+the five improvement policies (the meta-skill) every H iterations. It starts from the lite
+skill and runs on the same split and backbone as C3.
+
+    python -m webmall_skills.metaskill_webmall.train --out_root skillopt_results/c4
+
+Commands, outputs and modules: [`metaskill_webmall/README.md`](metaskill_webmall/README.md).
+Setup, deviations from the paper and decisions: [`docs/c4_metaskill_evolve.md`](docs/c4_metaskill_evolve.md).
 
 ## How to extend
 

@@ -1,0 +1,13 @@
+--- n0001.md
++++ n0003.md
+@@ -1,3 +1,10 @@
+ ## search_protocol
+ ### Exhaustive Search & Verification
+-Before concluding searches on any shop, explicitly paginate through all available result pages. For each relevant product, navigate to its dedicated detail page to extract and record the exact task metric. Do not rely on category listings or summaries. After visiting all shops, determine the highest recorded metric across all shops. Finally, compile and submit the URLs of every product whose verified detail page matches that global maximum.+Before concluding searches on any shop, explicitly paginate through all available result pages. For each relevant product, navigate to its dedicated detail page to extract and record the exact task metric. Do not rely on category listings or summaries. After visiting all shops, determine the highest recorded metric across all shops. Finally, compile and submit the URLs of every product whose verified detail page matches that global maximum.
++
++### Fallback Strategy for Zero Results
++When a search yields zero products, do not skip the shop. Perform these steps first:
++1. Re-search using shorter, generic keywords (omit specific specs like capacity, speed, or model numbers).
++2. If the generic search still returns zero results, identify the most likely product category from the site's navigation menu or dropdown list and browse that category directly.
++Proceed to the next shop only after exhausting these alternatives.
++Rationale: Addresses the diagnosed failure where the agent abandons a shop upon receiving an empty result set. By enforcing a mandatory broadening of search terms and a fallback to manual category browsing, the rule ensures the agent explores structural workarounds for naming mismatches rather than prematurely concluding no match exists.

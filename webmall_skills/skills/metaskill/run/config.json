@@ -1,0 +1,37 @@
+{
+  "model": "z-ai/glm-5.3-flash",
+  "iterations": 5,
+  "meta_horizon": 2,
+  "k_max": 2,
+  "k_init": 2,
+  "eta": [
+    1.0,
+    0.5,
+    0.25
+  ],
+  "frontier_size": 3,
+  "p_cross": 0.2,
+  "l_same": 3,
+  "l_cross": 2,
+  "overfetch": 3,
+  "train_batch_size": 13,
+  "seed": 42,
+  "gate_mixed_weight": 0.04,
+  "skill_init": "webmall_skills/skills/lite/SKILL.md",
+  "meta_init_dir": "webmall_skills/metaskill_webmall/meta_init",
+  "split_dir": "webmall_skills/split/split_v2",
+  "budget_usd": 15.0,
+  "budget_ledger": "skillopt_results/c4_ledger.json",
+  "cache_dir": "skillopt_results/rollout_cache_h12",
+  "price_input_per_m": 0.04,
+  "price_output_per_m": 0.1,
+  "n_jobs": 5,
+  "provenance": {
+    "repo_commit": "dd46e320a150c78fa7a95454eec24ed653d8b105",
+    "agentlab_commit": "4ea55d46c38af439edfaedafb78aa231b19430b0",
+    "browsergym_commit": "53a84e82f6dd92a1da1b5d61f5bcc527bdd37c27",
+    "optimizer_temperature": null,
+    "optimizer_temperature_note": "no temperature is sent to the optimizer (provider default)",
+    "started_at": "2026-11-18T18:24:43+00:00"
+  }
+}

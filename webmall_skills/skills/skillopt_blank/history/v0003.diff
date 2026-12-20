@@ -1,0 +1,17 @@
+--- v0000.md
++++ v0003.md
+@@ -0,0 +1,14 @@
++
++
++## Timeout and stale-element handling
++- After any action error (e.g., a `click` TimeoutError), do not blind-retry the same bid: first read the next observation to check whether the action took effect; if the state is still ambiguous, issue a cheap idempotent action (e.g., `goto` the current or target URL) to get a fresh observation before deciding anything about that page. Timeouts very often fire (500ms/5000ms exceeded) even though the action took effect, so trust the observation's URL and AX tree over the error message.
++- Element bids renumber on every new page — always re-locate the element in the latest observation before retrying. Repeated identical retries on a stale bid are the single biggest step-waster.
++- Budget a maximum of 2 attempts per element (click, then goto/re-observe), then move on.
++- Prefer direct URL navigation (search URLs, category URLs) over multi-step click chains; it is more reliable and costs one step.
++
++## Multi-shop comparison protocol
++- A shop counts as verified only after the full loop: (1) navigate to the shop, (2) actually retrieve listings — submit a keyword search or open the relevant product-category page sorted by price ascending (category pages are preferred: keyword search misses products whose text lacks the keyword), (3) read the results-page observation, and (4) record verbatim from it the product title, price, and product URL. A shop reached via navigation alone (no listings retrieved, no results seen) is NOT verified — do not record or include it in the comparison.
++- If a keyword search returns zero results, do not immediately conclude the shop has no offer: retry once or twice with alternative formulations (shorter query, brand or model number only, with/without spaces such as 'RTX 4070' vs 'RTX4070'), or browse the relevant category page — only then record the shop as having no matching offer.
++- Stop scanning a shop as soon as listed prices exceed your current global best; later pages cannot be cheaper.
++- Verify a candidate with a single product-page visit (price, required attribute, stock), record its URL, then move to the next shop. Do not re-verify shops already covered.
++- After covering all shops, submit the cheapest URL(s) — all tied offers — within the reserved submission steps (see Submission discipline).

@@ -72,10 +72,11 @@ Cost ledgers: `c3_ledger.json` (pilot and full run share the $25 ceiling),
 |---|---|
 | `train.py` | entry point: registers `"webmall"` in SkillOpt's env registry, checks the config paths, runs SkillOpt's trainer |
 | `configs/c3.yaml` | the C3 config (inherits `SkillOpt/configs/_base_/default.yaml`) |
+| `configs/c3_qwen37.yaml` | C3 with Qwen3.7-Flash as optimizer and target (inherits `c3.yaml`; own cache `rollout_cache_qwen37_h12`) |
 | `adapter.py` | SkillOpt `EnvAdapter`: val repeats, rollout cache, leakage guard, budget guard; the test split is never rolled out |
 | `dataloader.py` | SkillOpt dataloader for `webmall_skills/split/split_v2`; the test split loads as empty |
 | `tasks.py` | task index from WebMall's `task_sets.json`, task types |
-| `runner.py`, `agent_config.py` | AgentLab rollouts with the same agent (`agent_config.TARGET_AGENT` = `AGENT_GLM_53_FLASH_AX_M`) and skill injection as the test runs |
+| `runner.py`, `agent_config.py` | AgentLab rollouts with the same agent and skill injection as the test runs; `train.py` selects the agent from `model.target` (`agent_config.TARGET_AGENTS`: GLM-5.3-Flash, Qwen3.7-Flash) |
 | `scoring.py` | per-task CR/P/R/F1 with WebMall's formulas |
 | `trajectory.py` | condensed trajectories (`conversation.json`) for reflection: AX trees only for error, last-two and navigation steps, ≤ 8k chars each, ≤ 100k chars per trajectory |
 | `leakage.py` | rejects candidates that contain test-task phrases, model tokens or answer slugs |

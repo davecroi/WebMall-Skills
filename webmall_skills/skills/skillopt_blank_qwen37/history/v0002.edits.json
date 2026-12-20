@@ -1,0 +1,31 @@
+{
+  "reasoning": "Prioritized five high-prevalence corrective failure edits covering core navigation loops, validation, URL sanitization, pagination, and checkout submission protocols. Preserved four distinct success-driven patterns that address non-overlapping operational needs: systematic multi-shop traversal, pre-navigation listing-level filtering, structured answer compilation with explicit UI bindings, and robust workarounds for pricing sorts and custom dropdowns. Omitted the success-driven timeout recovery guidance due to direct redundancy with the higher-priority failure-driven search and form submission protocol. All edits appended sequentially to build out the initial skill. [optimizer-ranked: selected 3/9 edits]",
+  "edits": [
+    {
+      "op": "append",
+      "content": "- **Safe Pagination Navigation**: When click-based pagination fails repeatedly, try navigating directly via `goto(url_with_next_page_number)` by incrementing the page number in the URL. Alternatively, use `go_back()` and `go_forward()` carefully. Always re-read the AXTree after each navigation to confirm you're on the expected page before extracting elements.",
+      "support_count": 4,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "- **Always Verify Specs Before Submission**: For tasks requiring multiple constraints (e.g., clock speed + VRAM, socket type + gaming focus), you MUST visit each candidate product's detail page to confirm ALL specifications match. Never assume specs from title snippets or AXTree summaries alone. Cross-check every criterion listed in the task description.",
+      "support_count": 4,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "- **Reliable Search & Form Submission**: When clicking a search button times out, immediately check the observation URL. If the URL contains your search query parameters (e.g., `?s=query` or `?query=term`), the search succeeded and you should proceed to read the new page state. Only retry if the URL remains unchanged. As an alternative, consider using `press('Enter')` on the filled search input box as it often triggers submission faster.",
+      "support_count": 4,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "The selected edits address the three most pervasive and foundational failure modes in automated web navigation: paginated state management ([3]), constraint-based verification ([0]), and resilient form submission ([1]). They score highest on systematic impact because they prevent cascading errors (stale DOM clicks, speculative answering, and infinite retry loops) across nearly all browsing tasks. They are highly complementary, mapping sequentially to the core workflow phases (submit→navigate→verify) without overlap. Each is phrased as a general principle with explicit fallback mechanisms and clear success criteria, satisfying the prioritization rubric over more niche, benchmark-specific instructions.",
+    "selected_indices": [
+      3,
+      0,
+      1
+    ]
+  }
+}

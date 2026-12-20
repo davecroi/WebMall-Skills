@@ -1,0 +1,37 @@
+{
+  "reasoning": "fallback: failure first, then success [optimizer-ranked: selected 3/9 edits]",
+  "edits": [
+    {
+      "op": "append",
+      "target": "- If a search finds nothing, use a shorter query: brand plus model number, the product-type word, or a common abbreviation or synonym; then retry with the product-only search URL (`?s=TERM&post_type=product`) or the shop's product category page for that type. Titles may give attributes such as colour in another language or as a code, so check listings the query might have missed. A search that returns a blog post, \"nothing found\", or a pile of unrelated products does not prove the shop lacks the item: conclude \"this shop has no offer\" only after both the category page and a product search came up empty.",
+      "content": "\n\n## 7. Verify every action's effect\n\n- After a click that errors or times out, first check the URL and page — the action often worked anyway. If the new page is wrong or unrelated (e.g. it resolved to a hidden dropdown option or the wrong product), do not click the same element again: re-read the page and click the `link` element whose visible text contains the product name.\n- After any click that should navigate, check the URL in the next observation. If it did not change, retry once from a fresh observation; if it still fails, take a different route (search box or category page) instead of hammering the same element. If your action output becomes garbled or the same click repeats many times without any page change, stop immediately: re-observe the page and choose a different action or target — repeating a stuck click burns the budget with zero progress.\n- After clicking a search-result link, check that the loaded page's title and price match the listing you intended. If the page shows a different product or price than the snippet, go back and re-open the listing before trusting it.\n- Never build a product URL from a title — slugs are unpredictable and may include extra words from the title, and guessed URLs usually 404. A product URL is valid only once the page has actually opened in your tab; if you could not open it, do not put it in your ledger.",
+      "support_count": 5,
+      "source_type": "failure",
+      "merge_level": 1
+    },
+    {
+      "op": "replace",
+      "target": "- If a search finds nothing, use a shorter query: brand plus model number, the product-type word, or a common abbreviation or synonym. Titles may give attributes such as colour in another language or as a code, so check listings the query might have missed.",
+      "content": "- If a search finds nothing, use a shorter query: brand plus model number, the product-type word, or a common abbreviation or synonym; then retry with the product-only search URL (`?s=TERM&post_type=product`) or the shop's product category page for that type. Titles may give attributes such as colour in another language or as a code, so check listings the query might have missed. A search that returns a blog post, \"nothing found\", or a pile of unrelated products does not prove the shop lacks the item: conclude \"this shop has no offer\" only after both the category page and a product search came up empty.",
+      "support_count": 4,
+      "source_type": "failure",
+      "merge_level": 1
+    },
+    {
+      "op": "replace",
+      "target": "- For a numeric requirement, read the actual value on the product page and compare it with the threshold.",
+      "content": "- For a numeric requirement, read the actual value on the product page and compare it with the threshold.\n- If a candidate's required value is missing from the listing and the product page, treat it as unknown, not as a failure: keep it on a maybe-list and include it if the model clearly is the requested product type. Excluding an offer requires positive evidence it fails, not just missing data.",
+      "support_count": 4,
+      "source_type": "failure",
+      "merge_level": 1
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [4] ranks first: it has the highest support (5) and targets the most cross-cutting agentic failure pattern — repeated/stuck clicks, unverified navigation, and trusting a loaded page without checking it matches the intended listing. Most of its content (verify URL changed, don't hammer a stuck element, verify title/price after opening a result) is net-new; only the URL-from-title rule duplicates section 2. Edit [1] ranks second: it fills a real gap in the Searching section — a failed or noisy search is not evidence a shop lacks the product — and gives highly actionable, reusable fallbacks (product-only search URL, category page) plus a crisp criterion for concluding 'no offer'. Edit [2] ranks third: it fixes another genuine gap in offer selection — missing spec values — with a general, actionable decision rule (exclusion requires positive evidence; unknown goes on a maybe-list), which directly improves the correctness of submitted offer sets. The others rank lower: [0] and [5] largely restate existing budget/4-shop guidance; [8] overlaps heavily with [1] on the 'empty list ≠ absence' point; [6] and [3] are scoped to cheapest-offer tasks (and [3] has the lowest support); [7] is a narrow boundary edge case and conflicts with [2]'s replacement target.",
+    "selected_indices": [
+      4,
+      1,
+      2
+    ]
+  }
+}

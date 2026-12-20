@@ -102,6 +102,9 @@ FLAGS_AX_M.extra_instructions = "Use your memory to note down important informat
 # retry a malformed answer from the original prompt instead of showing the model its error
 FLAGS_AX_M.action.repair_malformed_actions = True
 FLAGS_AX_M.add_missparsed_messages = False
+# keep degenerate thoughts (one line repeated thousands of times) out of the history (H12):
+# thoughts over 8,000 characters are condensed before they are re-sent with later steps
+FLAGS_AX_M.max_history_thought_chars = 8000
 
 AGENT_41_AX = GenericAgentArgs(
     chat_model_args=CHAT_MODEL_ARGS_DICT["openai/gpt-4.1-2025-04-14"],
@@ -219,6 +222,21 @@ AGENT_GLM_53_FLASH_AX_M = GenericAgentArgs(
     flags=FLAGS_AX_M,
 )
 
+# Second target model (2026-11-20): same settings as GLM-5.3-Flash; single provider (Alibaba),
+# max 65,536 output tokens. Pilot: task_results/2026-11-20_pilot_qwen37
+AGENT_QWEN_37_FLASH_AX_M = GenericAgentArgs(
+    chat_model_args=OpenRouterModelArgs(
+        model_name="qwen/qwen3.7-flash",
+        max_total_tokens=1_000_000,
+        max_input_tokens=1_000_000 - 32_768,
+        max_new_tokens=32_768,
+        temperature=1,
+        provider={"sort": "price"},  # cheapest provider first, fallbacks stay enabled
+        vision_support=True,
+    ),
+    flags=FLAGS_AX_M,
+)
+
 # OpenRouter stealth model (free during the preview); xhigh reasoning needs a larger
 # completion budget, or the answer is cut off after the reasoning
 AGENT_CROUTON_ALPHA_AX_M = GenericAgentArgs(
@@ -257,6 +275,7 @@ load_dotenv(PATH_TO_DOT_ENV_FILE)
 # agent_args = [AGENT_DEEPSEEK_V41_FLASH_AX_M]
 # agent_args = [AGENT_CROUTON_ALPHA_AX_M]
 # agent_args = [AGENT_GEMMA_4_26B_AX_M]
+# agent_args = [AGENT_QWEN_37_FLASH_AX_M]   # second target model
 agent_args = [AGENT_GLM_53_FLASH_AX_M]
 
 # ## select the skill injected into the prompt (see webmall_skills/docs/skill_injection.md)

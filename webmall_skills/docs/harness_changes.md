@@ -5,7 +5,7 @@ plus the experiment-setup decisions that affect results. It is meant as the sour
 "Experimental setup" and "Threats to validity" parts of the thesis: what changed, why, what
 evidence motivated it, and which runs it affects.
 
-Last updated: 2026-11-17.
+Last updated: 2026-11-18.
 
 ## Code bases and baselines
 
@@ -34,6 +34,7 @@ each experiment folder).
 | H9 | 2026-11-05 | BrowserGym/WebMall | `53a84e8` | evaluator waits for pending requests/navigation | yes (evaluation fix) | active |
 | H10 | 2026-11-05 | this repo | `6d05853` | 5 parallel jobs (Ray) | indirectly (load, timeouts) | active |
 | **H11** | 2026-11-17 | AgentLab + this repo | `4350801` | **answer repair + retry from original prompt** | **yes** | **new, to be frozen before the final runs** |
+| **H12** | 2026-11-18 | AgentLab + this repo | `4ea55d4` | **degenerate thoughts condensed in the history** | **yes (prompt size, cost)** | **new, to be frozen with H11** |
 
 H1–H9 are summarized from their commit messages and the analyses at the time. H11 is documented
 in full, including the evidence, since it is the change the final experiments depend on.
@@ -254,6 +255,101 @@ Per condition with H11:
   done, 0 of 30 episodes ended by the format (see "Evidence: online check on train tasks").
 - ~~Commit the AgentLab change and bump the submodule~~: AgentLab `4350801` on `revert-reasoning-retry`.
 - Freeze the setup (H11 plus the open setup decisions below) for all final runs.
+
+---
+
+## H12 — Degenerate thoughts are condensed before they enter the history (2026-11-18)
+
+### Problem
+
+With H11, an answer whose action is recoverable keeps the episode going even if the rest of the
+answer is degenerate. GLM-5.3-flash sometimes writes a short thought, a `<tool_call>` action and
+then repeats one line (`</arg_value>`) for about 200,000 characters. H11 recovers the action, but
+the whole thought is stored and, because `use_think_history = True`, re-sent with every later
+step. AgentLab's prompt shrinking only trims observations, so it gives up ("After 20 shrink
+iterations, the prompt is still 391244 tokens"). Found in the C4 pilot (2026-11-18,
+`skillopt_results/c4_pilot/`), lite skill on the 21 val tasks:
+
+| | glm_lite val (before H11) | C4 pilot root val (H11) |
+|---|---|---|
+| Steps per episode (mean) | 22.7 | 30.0 |
+| Input tokens per step (median / mean) | 14k / 16k | 15k / 23k |
+| Largest prompt | 114k | 675k |
+| Largest model-history part of a prompt | 60k | 415k |
+| Input tokens per rollout | 0.41M | 0.92M |
+
+Three of the 21 episodes used about 75 % of all input tokens. The longer episodes are H11's
+intended effect (CR 0.62 → 0.76); the runaway prompts are not.
+
+### What was changed
+
+- `dynamic_prompting.condense_history_text(text, max_chars)`: a text of at most `max_chars`
+  characters is returned unchanged. A longer one has runs of 3+ identical consecutive lines
+  collapsed to one line plus `[previous line repeated N more times]`; if it is still too long, it
+  is cut at `max_chars` with `[N characters removed from the history]`.
+- `GenericPromptFlags.max_history_thought_chars` (default 0 = off, upstream behaviour).
+  `GenericAgent.get_action` stores the condensed thought in the history; `agent_info.think` and the
+  logged chat messages keep the raw answer. `stats.n_condensed_thought` (0/1 per step, `cum_…` per
+  episode) counts how often it fired.
+- `run_webmall_study.py`: `FLAGS_AX_M.max_history_thought_chars = 8000`.
+
+### Why 8,000 characters, and why this is not tuning toward a result
+
+Over 2,257 recorded steps (C4 pilot and glm_lite val), thoughts are bimodal: median 1,047, 90th
+percentile 2,103 characters; 63 thoughts exceed 4,000 characters and 55 of them exceed 10,000.
+Every thought the cap changed in the replay below is a degenerate repetition. The cap sits well above every normal thought, so
+normal reasoning reaches the history unchanged; only the degenerate tail is touched. The model
+still sees its last action, its memory and the page. Unlike H3's 1,000-character cap (reverted in
+H6), H12 does not shorten normal thoughts.
+
+### Evidence: offline replay (no API calls)
+
+`condense_history_text(…, 8000)` applied to the recorded thoughts of the C4 pilot:
+
+| Run | Episodes | Thoughts condensed | History characters re-sent |
+|---|---|---|---|
+| pilot root val | 21 | 20 | 62.9M → 13.2M (−79 %) |
+| pilot child k2 val | 21 | 24 | 67.3M → 17.7M (−74 %) |
+| pilot train | 13 | 12 | 37.9M → 9.0M (−76 %) |
+
+None of the condensed thoughts was a normal one (all have hundreds of repeated lines).
+
+### Evidence: online check on train tasks (2026-11-18)
+
+`task_results/2026-11-18_check_h12/` (script `run_check.py`, `check_rows.json`, console log):
+the four train tasks that used the most tokens in the C4 pilot plus one normal control, lite
+skill, H11 + H12, z-ai/glm-5.3-flash, 5 parallel jobs, $0.28. The test split was not used.
+
+| Task | Pilot without H12: steps / input tokens / largest prompt | With H12: steps / input tokens / largest prompt / thoughts condensed |
+|---|---|---|
+| Cheapest_Offer_Specific_Requirements_Task10 | 40 / 7.05M / 399k | 41 / 1.06M / 47k / 0 |
+| Products_Satisfying_Vague_Requirements_Task3 | 50 / 2.47M / 99k | 44 / 1.05M / 44k / 4 |
+| Products_Fulfilling_Specific_Requirements_Task4 | 50 / 1.70M / 104k | 48 / 1.34M / 57k / 0 |
+| Products_Fulfilling_Specific_Requirements_Task8 | 47 / 1.23M / 86k | 50 / 1.46M / 62k / 4 |
+| EndToEnd_Task6 (control) | 27 / 0.41M / 24k | 48 / 0.90M / 55k / 0 |
+
+- H12 fired 8 times in 2 episodes. No prompt exceeded 62k tokens (AgentLab's 60k shrink target
+  is reachable again), against 86k–399k in the pilot. No environment errors, no relaunches.
+- These are the longest train episodes, so their ~1.1M input tokens (about $0.056 per rollout)
+  are an upper bound. Long episodes stay expensive because H11 keeps every normal thought and
+  retries resend the full prompt; H12 only removes the runaway tail. Estimated average over a
+  full C4 run, taking the pilot's root val and replacing its three runaway episodes by ~1.1M
+  tokens each: about 0.4M input tokens, roughly $0.02–0.03 per rollout.
+- Task outcomes differ between the runs in both directions (temperature 1, one run each), so this
+  check says nothing about accuracy.
+
+### Tests
+
+`AgentLab/tests/agents/test_generic_prompt.py`: short text, `None` and `max_chars = 0` unchanged;
+a 20,000-line `</arg_value>` answer collapses to under 300 characters keeping the action line;
+a long text without repeats is cut at 8,000 characters with the note; the flag defaults to off.
+30 passed. (`tests/agents/test_agent.py` needs a MiniWoB server; the same 5 tests fail with and
+without this change.)
+
+### Effect on comparisons
+
+Like H11, H12 changes what the agent sees, so all final runs (C1–C4) must use the same frozen
+harness (H11 + H12). The C4 pilot ran without H12.
 
 ---
 

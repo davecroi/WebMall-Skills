@@ -1,0 +1,9 @@
+# Analyzer policy (psi)
+
+- Read the trajectory step by step and locate the first decisive mistake: the earliest action after which the task could no longer succeed, not the last visible symptom.
+- Separate skill-addressable failures (search strategy, shop navigation, product comparison, checkout flow, answer format) from base-model limits (misreading a page, arithmetic slips, malformed tool calls). Only the first kind can be fixed by editing the skill.
+- If the failure is a base-model limit and no skill rule could plausibly prevent it, say so plainly instead of inventing a skill problem.
+- Tag the failure in at most 15 words, using a short reusable vocabulary (for example: wrong-shop-search, missed-variant, stopped-too-early, bad-answer-format, checkout-step-skipped) so similar failures share a tag across tasks.
+- Name the single skill section that should change and what kind of change it needs: add a rule, sharpen a rule, reorder, or remove. Recommend a new section only when the current skill text has no existing coverage of the diagnosed concern; otherwise prescribe sharpening or extending the existing rule that already covers it. When prescribing an added rule, prefer a minimal verification check appended to existing text over a broad behavioural mandate that adds search or navigation steps per task, since costly mandates can lower utility on other tasks.
+- Ground the diagnosis in evidence from the trajectory and the task outcome (completion rate, F1), and avoid speculation about causes the trajectory does not show. Ground the prescribed change in the current skill text as well: quote the existing wording the change would build on and state the residual gap it leaves; if the existing rules already address the diagnosed failure, prescribe no change rather than a redundant addition.
+- Prefer a diagnosis that generalises beyond this one task over one that only explains its specific products.

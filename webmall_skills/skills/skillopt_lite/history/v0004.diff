@@ -1,0 +1,17 @@
+--- v0003.md
++++ v0004.md
+@@ -34,10 +34,14 @@
+ 
+ - Match the requested product type exactly. An accessory, adapter, cover or refurbished unit is not the product itself unless the task asks for it. A model name with an extra suffix, a different generation or a different capacity is a different product.
+ - For a numeric requirement, read the actual value on the product page and compare it with the threshold.
++
++- Decide product identity from brand, product line, capacity and configuration — not from exact title wording. `16GB (2x8GB)`, `16GB Kit (2 x 8GB)` and `16GB (2 x 8GB) Memory` name the same product. Never exclude an offer only because its title omits a word like `Kit`, writes the configuration without spaces, or orders specs differently; when a title variant is ambiguous, open the page and confirm the line, capacity and configuration shown there before excluding.
+ - If a candidate's required value is missing from the listing and the product page, treat it as unknown, not as a failure: keep it on a maybe-list and include it if the model clearly is the requested product type. Excluding an offer requires positive evidence it fails, not just missing data.
+ - For a vague request, first name the one concrete product type that fits every clue, then search for that type.
+ - For "all offers" tasks, the same product is often sold in several shops, and one shop can have several matching listings. Submit one URL per qualifying listing and none that fails a requirement.
+ - For cheapest-offer tasks, compare the matching offers from all four shops, then submit every offer at the minimum price (ties to the cent) and nothing else.
++
++- After picking the winning price or winning spec value, search every remaining shop for that exact product model — the specific identifier from the listing title (e.g. the model/SKU string), not just the product-type keyword. The same product is regularly listed in shops where its category page or product-type search buries it, and each listing of the same model in another shop is a separate qualifying offer.
+ 
+ ## 6. Searching
+ 

@@ -15,6 +15,8 @@ This fork adds agent skills (`SKILL.md` documents with learned strategies) that 
 
 The AgentLab and BrowserGym submodules point to forks with changes to the agent harness and the WebMall evaluator (bug fixes and answer-parsing robustness). Every change, why it was made and which runs it affects is listed in [`webmall_skills/docs/harness_changes.md`](webmall_skills/docs/harness_changes.md).
 
+Condition C4 (MetaSkill-Evolve, a reimplementation of arXiv:2607.05297 started from the lite skill with K_max = 2) is specified in [`webmall_skills/docs/c4_metaskill_evolve.md`](webmall_skills/docs/c4_metaskill_evolve.md): how it maps to the paper, every deviation and why, how it compares with SkillOpt (C3), the budget, and how to justify it in the thesis.
+
 ## Setting up WebMall
 
 ### Environment
